@@ -1,0 +1,8 @@
+com.ba.protector.app-pngs-0 C:\Users\fabio\Downloads\BA\B.O.A.D\app\build\generated\res\pngs\pilot
+com.ba.protector.app-resValues-1 C:\Users\fabio\Downloads\BA\B.O.A.D\app\build\generated\res\resValues\pilot
+com.ba.protector.app-packagePilotResources-2 C:\Users\fabio\Downloads\BA\B.O.A.D\app\build\intermediates\incremental\pilot\packagePilotResources\merged.dir
+com.ba.protector.app-packagePilotResources-3 C:\Users\fabio\Downloads\BA\B.O.A.D\app\build\intermediates\incremental\pilot\packagePilotResources\stripped.dir
+com.ba.protector.app-merged-not-compiled-resources-4 C:\Users\fabio\Downloads\BA\B.O.A.D\app\build\intermediates\merged-not-compiled-resources\pilot
+com.ba.protector.app-pilot-5 C:\Users\fabio\Downloads\BA\B.O.A.D\app\build\intermediates\merged_res\pilot\mergePilotResources
+com.ba.protector.app-main-6 C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\res
+com.ba.protector.app-pilot-7 C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\pilot\res

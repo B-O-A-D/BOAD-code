@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ba.protector.DeactivationControllerTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-11-20T17:02:00" hostname="JFABIOGUIMARAES" time="0.016">
+  <properties/>
+  <testcase name="elapsedClockRollbackCannotCompleteWait" classname="com.ba.protector.DeactivationControllerTest" time="0.006"/>
+  <testcase name="pastAndPresentReactivationDatesAreRejected" classname="com.ba.protector.DeactivationControllerTest" time="0.002"/>
+  <testcase name="requestPersistsWaitingWithMonotonicStartAndPersonalMessage" classname="com.ba.protector.DeactivationControllerTest" time="0.0"/>
+  <testcase name="repeatedRequestCannotRestartExistingWait" classname="com.ba.protector.DeactivationControllerTest" time="0.001"/>
+  <testcase name="disableBeforeReadyIsRejectedWithoutChangingSavedState" classname="com.ba.protector.DeactivationControllerTest" time="0.002"/>
+  <testcase name="oneMillisecondBeforeTwentyMinutesKeepsWaiting" classname="com.ba.protector.DeactivationControllerTest" time="0.001"/>
+  <testcase name="reactivateClearsDisabledDateAndPreservesMessage" classname="com.ba.protector.DeactivationControllerTest" time="0.0"/>
+  <testcase name="remainingWaitUsesElapsedTimeAndSurvivesControllerRecreation" classname="com.ba.protector.DeactivationControllerTest" time="0.0"/>
+  <testcase name="missingWaitTimestampCannotMakeReady" classname="com.ba.protector.DeactivationControllerTest" time="0.0"/>
+  <testcase name="futureDatePersistsDisabledUntilAndClearsWait" classname="com.ba.protector.DeactivationControllerTest" time="0.0"/>
+  <testcase name="explicitManualDisablePersistsManualMode" classname="com.ba.protector.DeactivationControllerTest" time="0.0"/>
+  <testcase name="exactlyTwentyMinutesMakesReadyWithoutDisablingProtection" classname="com.ba.protector.DeactivationControllerTest" time="0.0"/>
+  <testcase name="cancelClearsWaitAndKeepsProtection" classname="com.ba.protector.DeactivationControllerTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

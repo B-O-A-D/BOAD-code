@@ -1,0 +1,269 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="#F6F8F5"
+    android:paddingLeft="24dp" android:paddingRight="24dp" android:paddingTop="16dp">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="48dp"
+        android:orientation="horizontal" android:gravity="center_vertical">
+        <ImageButton android:id="@+id/aux_back" android:layout_width="48dp"
+            android:layout_height="48dp" android:background="@drawable/settings_circle"
+            android:src="@drawable/back_arrow" android:padding="15dp"
+            android:contentDescription="Voltar" />
+        <TextView android:id="@+id/aux_header_title" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:layout_marginLeft="12dp"
+            android:textColor="#1B332E" android:textSize="19sp"
+            android:fontFamily="sans-medium" />
+    </LinearLayout>
+
+    <ScrollView android:id="@+id/aux_scroll" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1"
+        android:fillViewport="true" android:scrollbars="none">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:paddingTop="25dp" android:paddingBottom="20dp">
+
+            <LinearLayout android:id="@+id/settings_panel" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                <TextView style="@style/Boad.Eyebrow" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:text="PREFERÊNCIAS" />
+                <TextView style="@style/Boad.Title" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="16dp"
+                    android:text="Do seu jeito." android:accessibilityHeading="true" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="17dp" android:padding="18dp" android:orientation="vertical"
+                    android:background="@drawable/card_outline">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:orientation="horizontal" android:gravity="center_vertical">
+                        <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                            android:src="@drawable/note_document" android:importantForAccessibility="no" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                            android:layout_marginLeft="9dp" android:text="Sua mensagem pessoal"
+                            android:textSize="17sp" android:fontFamily="sans-medium" android:textColor="#1B332E" />
+                    </LinearLayout>
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp" android:textSize="14sp"
+                        android:lineSpacingExtra="2dp" android:textColor="#60716B"
+                        android:text="Um lembrete escrito por você para o momento de decidir." />
+                    <Button android:id="@+id/open_message_editor" style="@style/Boad.Action"
+                        android:layout_width="match_parent" android:layout_height="54dp"
+                        android:layout_marginTop="14dp" android:background="@drawable/button_outline"
+                        android:textColor="#236A52" android:text="Editar mensagem" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp" android:padding="18dp" android:orientation="vertical"
+                    android:background="@drawable/card_outline">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:text="Suas fotos" android:textSize="17sp"
+                        android:fontFamily="sans-medium" android:textColor="#1B332E" />
+                    <TextView android:id="@+id/settings_photo_count" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:layout_marginTop="6dp"
+                        android:textSize="13sp" android:textColor="#60716B" />
+                    <LinearLayout android:id="@+id/settings_photo_grid" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:layout_marginTop="12dp"
+                        android:orientation="horizontal" />
+                    <Button android:id="@+id/settings_add_photo" style="@style/Boad.Action"
+                        android:layout_width="match_parent" android:layout_height="52dp"
+                        android:layout_marginTop="12dp" android:background="@drawable/button_outline"
+                        android:textColor="#236A52" android:text="Adicionar fotos" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp" android:textSize="13sp"
+                        android:textColor="#60716B"
+                        android:text="Aparecem com sua mensagem antes da desativação. Ficam salvas somente neste aparelho." />
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp" android:padding="18dp" android:orientation="vertical"
+                    android:background="@drawable/card_outline">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:orientation="horizontal" android:gravity="center_vertical">
+                        <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                            android:layout_weight="1" android:text="SafeSearch do Google"
+                            android:textSize="17sp" android:fontFamily="sans-medium" android:textColor="#1B332E" />
+                        <Switch android:id="@+id/safe_search_switch" android:layout_width="wrap_content"
+                            android:layout_height="48dp" android:showText="false"
+                            android:switchMinWidth="52dp" android:splitTrack="false"
+                            android:thumb="@drawable/switch_thumb_shape"
+                            android:track="@drawable/switch_track_shape"
+                            android:contentDescription="SafeSearch do Google" />
+                    </LinearLayout>
+                    <TextView android:id="@+id/safe_search_setting_status"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="13dp" android:textSize="13sp"
+                        android:fontFamily="sans-medium" android:textColor="#236A52" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp" android:textSize="14sp"
+                        android:textColor="#60716B" android:lineSpacingExtra="2dp"
+                        android:text="Filtra imagens e resultados explícitos nas buscas do Google." />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp" android:textSize="13sp"
+                        android:textColor="#60716B" android:lineSpacingExtra="2dp"
+                        android:text="Também pode ocultar conteúdo educativo sobre anatomia e saúde." />
+                    <LinearLayout android:id="@+id/safe_search_pending" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:orientation="vertical"
+                        android:layout_marginTop="15dp" android:visibility="gone">
+                        <TextView android:id="@+id/safe_search_wait_text"
+                            android:layout_width="match_parent" android:layout_height="wrap_content"
+                            android:textColor="#236A52" android:textSize="14sp" />
+                        <Button android:id="@+id/safe_search_confirm" style="@style/Boad.Action"
+                            android:layout_width="match_parent" android:layout_height="54dp"
+                            android:layout_marginTop="10dp" android:background="@drawable/button_fill"
+                            android:textColor="#FFFFFF" android:text="Ler mensagem e confirmar" />
+                        <Button android:id="@+id/safe_search_cancel" style="@style/Boad.Action"
+                            android:layout_width="match_parent" android:layout_height="48dp"
+                            android:background="@android:color/transparent" android:textColor="#236A52"
+                            android:text="Cancelar pedido" />
+                    </LinearLayout>
+                </LinearLayout>
+                <TextView android:id="@+id/safe_search_scope" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="17dp"
+                    android:textColor="#60716B" android:textSize="13sp" android:lineSpacingExtra="2dp"
+                    android:text="Este filtro atua nas buscas do Google que passam pela VPN do app." />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/message_editor_panel" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                <TextView style="@style/Boad.Eyebrow" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:text="UM LEMBRETE SEU" />
+                <TextView style="@style/Boad.Title" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="16dp"
+                    android:text="O que você quer&#10;lembrar depois?" android:accessibilityHeading="true" />
+                <TextView style="@style/Boad.Body" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="14dp"
+                    android:text="Sua mensagem aparece antes de confirmar a desativação." />
+                <LinearLayout android:id="@+id/message_editor_card" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:minHeight="235dp"
+                    android:layout_marginTop="17dp" android:padding="18dp"
+                    android:orientation="vertical" android:background="@drawable/card_outline">
+                    <TextView android:id="@+id/message_editor_label" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:text="Sua mensagem"
+                        android:labelFor="@id/message_editor_input" android:textColor="#236A52"
+                        android:textSize="13sp" android:fontFamily="sans-medium" />
+                    <EditText android:id="@+id/message_editor_input" android:layout_width="match_parent"
+                        android:layout_height="0dp" android:layout_weight="1"
+                        android:layout_marginTop="13dp" android:gravity="top|start"
+                        android:background="@android:color/transparent" android:textColor="#1B332E"
+                        android:textSize="18sp" android:lineSpacingExtra="3dp"
+                        android:inputType="textCapSentences|textMultiLine|textNoSuggestions"
+                        android:maxLength="2000" android:hint="Escreva algo que queira lembrar antes de desativar a proteção."
+                        android:scrollbars="vertical" android:importantForAutofill="noExcludeDescendants" />
+                    <TextView android:id="@+id/message_character_count" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:gravity="end"
+                        android:textColor="#60716B" android:textSize="12sp" />
+                </LinearLayout>
+                <TextView android:id="@+id/message_editor_error" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="12dp"
+                    android:textColor="#BF4338" android:textSize="13sp"
+                    android:text="Escreva uma mensagem para continuar."
+                    android:visibility="gone" android:accessibilityLiveRegion="polite" />
+                <TextView android:id="@+id/message_editor_private" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="17dp"
+                    android:textColor="#60716B" android:textSize="13sp"
+                    android:text="Esta mensagem fica salva apenas neste aparelho." />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/date_picker_panel" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                <TextView style="@style/Boad.Eyebrow" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:text="SELETOR DO ANDROID" />
+                <TextView style="@style/Boad.Title" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="16dp"
+                    android:text="Escolha uma data." android:accessibilityHeading="true" />
+                <TextView style="@style/Boad.Body" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="14dp"
+                    android:text="Depois, você poderá escolher o horário." />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="17dp" android:padding="18dp" android:orientation="vertical"
+                    android:background="@drawable/card_outline">
+                    <TextView style="@style/Boad.Eyebrow" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:text="SELECIONAR DATA" />
+                    <TextView android:id="@+id/selected_calendar_day" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:layout_marginTop="15dp"
+                        android:textSize="20sp" android:fontFamily="sans-medium"
+                        android:textColor="#1B332E" />
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp" android:orientation="horizontal"
+                        android:gravity="center_vertical">
+                        <TextView android:id="@+id/calendar_month" android:layout_width="0dp"
+                            android:layout_height="wrap_content" android:layout_weight="1"
+                            android:textSize="15sp" android:textColor="#1B332E"
+                            android:fontFamily="sans-medium" />
+                        <Button android:id="@+id/calendar_previous" android:layout_width="40dp"
+                            android:layout_height="40dp" android:background="@android:color/transparent"
+                            android:text="‹" android:textSize="23sp" android:textColor="#236A52"
+                            android:contentDescription="Mês anterior" />
+                        <Button android:id="@+id/calendar_next" android:layout_width="40dp"
+                            android:layout_height="40dp" android:background="@android:color/transparent"
+                            android:text="›" android:textSize="23sp" android:textColor="#236A52"
+                            android:contentDescription="Próximo mês" />
+                    </LinearLayout>
+                    <TableLayout android:id="@+id/calendar_table" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:stretchColumns="*" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/time_picker_panel" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                <TextView style="@style/Boad.Eyebrow" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:text="SELETOR DO ANDROID" />
+                <TextView style="@style/Boad.Title" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="16dp"
+                    android:text="E o horário?" android:accessibilityHeading="true" />
+                <TextView style="@style/Boad.Body" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="14dp"
+                    android:text="A data e a hora precisam estar no futuro." />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="17dp" android:padding="20dp" android:orientation="vertical"
+                    android:background="@drawable/card_outline">
+                    <TextView style="@style/Boad.Eyebrow" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:text="SELECIONAR HORÁRIO" />
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="23dp" android:orientation="horizontal"
+                        android:gravity="center">
+                        <EditText android:id="@+id/time_hour" android:layout_width="102dp"
+                            android:layout_height="82dp" android:background="@drawable/time_box"
+                            android:gravity="center" android:textSize="42sp" android:textColor="#236A52"
+                            android:inputType="number" android:maxLength="2"
+                            android:contentDescription="Hora" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:layout_marginLeft="13dp" android:layout_marginRight="13dp"
+                            android:text=":" android:textSize="39sp" android:textColor="#236A52" />
+                        <EditText android:id="@+id/time_minute" android:layout_width="102dp"
+                            android:layout_height="82dp" android:background="@drawable/time_box"
+                            android:gravity="center" android:textSize="42sp" android:textColor="#236A52"
+                            android:inputType="number" android:maxLength="2"
+                            android:contentDescription="Minuto" />
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp" android:orientation="horizontal"
+                        android:gravity="center">
+                        <TextView android:layout_width="102dp" android:layout_height="wrap_content"
+                            android:gravity="center" android:text="Hora" android:textSize="13sp"
+                            android:textColor="#60716B" />
+                        <Space android:layout_width="37dp" android:layout_height="1dp" />
+                        <TextView android:layout_width="102dp" android:layout_height="wrap_content"
+                            android:gravity="center" android:text="Minuto" android:textSize="13sp"
+                            android:textColor="#60716B" />
+                    </LinearLayout>
+                    <TextView android:id="@+id/time_selected_date" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:layout_marginTop="22dp"
+                        android:textSize="15sp" android:textColor="#1B332E"
+                        android:fontFamily="sans-medium" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:paddingBottom="68dp">
+        <TextView android:id="@+id/aux_action_error" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:visibility="gone"
+            android:layout_marginBottom="10dp" android:textColor="#BF4338"
+            android:textSize="14sp" android:accessibilityLiveRegion="polite" />
+        <Button android:id="@+id/aux_primary_action" style="@style/Boad.Action"
+            android:layout_width="match_parent" android:layout_height="54dp"
+            android:background="@drawable/button_fill" android:textColor="#FFFFFF" />
+        <Button android:id="@+id/aux_secondary_action" style="@style/Boad.Action"
+            android:layout_width="match_parent" android:layout_height="52dp"
+            android:layout_marginTop="9dp" android:background="@android:color/transparent"
+            android:textColor="#236A52" android:text="Cancelar" android:visibility="gone" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,4 @@
+#Mon Nov 16 21:47:14 BRT 2026
+base.0=C\:\\Users\\fabio\\Downloads\\BA\\B.O.A.D\\app\\build\\intermediates\\dex\\release\\minifyReleaseWithR8\\classes.dex
+renamed.0=classes.dex
+path.0=classes.dex

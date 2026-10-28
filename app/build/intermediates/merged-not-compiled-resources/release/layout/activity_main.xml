@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+<LinearLayout android:id="@+id/main_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#F6F8F5"
+    android:paddingLeft="24dp"
+    android:paddingRight="24dp"
+    android:paddingTop="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+        <ImageView android:layout_width="34dp" android:layout_height="34dp"
+            android:src="@drawable/brand_mark" android:contentDescription="Logo B.O.A.D" />
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:layout_marginLeft="12dp"
+            android:text="B.O.A.D" android:textSize="21sp" android:textStyle="bold"
+            android:textColor="#1B332E" />
+        <ImageButton android:id="@+id/settings" android:layout_width="48dp"
+            android:layout_height="48dp" android:background="@drawable/settings_circle"
+            android:src="@drawable/tune" android:padding="13dp"
+            android:contentDescription="Configurações" />
+    </LinearLayout>
+
+    <ScrollView android:id="@+id/main_scroll" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1"
+        android:fillViewport="true" android:scrollbars="none">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:paddingTop="16dp" android:paddingBottom="16dp">
+
+            <LinearLayout android:id="@+id/active_panel" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical">
+                <TextView style="@style/Boad.Badge" android:layout_width="wrap_content"
+                    android:layout_height="36dp" android:text="•  PROTEÇÃO ATIVA" />
+                <FrameLayout android:layout_width="142dp" android:layout_height="142dp"
+                    android:layout_gravity="center_horizontal" android:layout_marginTop="20dp"
+                    android:background="@drawable/halo_green">
+                    <ImageView android:layout_width="58dp" android:layout_height="58dp"
+                        android:layout_gravity="center" android:src="@drawable/shield_outline"
+                        android:importantForAccessibility="no" />
+                </FrameLayout>
+                <TextView style="@style/Boad.Title" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="18dp"
+                    android:text="Sua proteção&#10;está ativa." android:accessibilityHeading="true" />
+                <TextView style="@style/Boad.Body" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="14dp"
+                    android:text="O filtro de sites adultos está ligado neste aparelho." />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp" android:orientation="vertical"
+                    android:padding="18dp" android:background="@drawable/card_outline">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:gravity="center_vertical" android:orientation="horizontal">
+                        <ImageView android:layout_width="19dp" android:layout_height="19dp"
+                            android:src="@drawable/shield_outline" android:importantForAccessibility="no" />
+                        <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                            android:layout_weight="1" android:layout_marginLeft="9dp"
+                            android:text="Filtro de sites adultos" android:textSize="13sp"
+                            android:textColor="#1B332E" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="Ativo" android:textSize="12sp" android:textColor="#236A52" />
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp" android:gravity="center_vertical"
+                        android:orientation="horizontal">
+                        <ImageView android:layout_width="19dp" android:layout_height="19dp"
+                            android:src="@drawable/search_outline" android:importantForAccessibility="no" />
+                        <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                            android:layout_weight="1" android:layout_marginLeft="9dp"
+                            android:text="SafeSearch do Google" android:textSize="13sp"
+                            android:textColor="#1B332E" />
+                        <TextView android:id="@+id/safe_search_status" android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" android:textSize="12sp"
+                            android:textColor="#236A52" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/wait_panel" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                <TextView style="@style/Boad.Badge" android:layout_width="wrap_content"
+                    android:layout_height="36dp" android:text="•  PROTEÇÃO ATIVA" />
+                <TextView style="@style/Boad.Title" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="18dp"
+                    android:text="Um tempo&#10;para você." android:accessibilityHeading="true" />
+                <com.ba.protector.ReflectionTimerView android:id="@+id/countdown"
+                    android:layout_width="320dp" android:layout_height="320dp"
+                    android:layout_gravity="center_horizontal" android:layout_marginTop="6dp" />
+                <TextView style="@style/Boad.Body" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="18dp"
+                    android:gravity="center" android:text="A proteção continua ativa durante a pausa." />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/reflection_panel" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                <TextView style="@style/Boad.Badge" android:layout_width="wrap_content"
+                    android:layout_height="36dp" android:text="•  PROTEÇÃO ATIVA" />
+                <TextView style="@style/Boad.Eyebrow" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="20dp"
+                    android:text="ANTES DE DECIDIR" />
+                <TextView style="@style/Boad.Title" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="12dp"
+                    android:text="Você escreveu isso&#10;para este momento." android:accessibilityHeading="true" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp" android:padding="26dp"
+                    android:orientation="vertical" android:background="@drawable/card_outline">
+                    <ImageView android:layout_width="24dp" android:layout_height="24dp"
+                        android:src="@drawable/note_document" android:importantForAccessibility="no" />
+                    <TextView android:id="@+id/personal_message" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:layout_marginTop="20dp"
+                        android:textSize="24sp" android:textStyle="bold" android:textColor="#1B332E"
+                        android:lineSpacingExtra="5dp" />
+                    <TextView style="@style/Boad.Eyebrow" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:layout_marginTop="20dp"
+                        android:text="SUA MENSAGEM PESSOAL" android:textSize="10sp"
+                        android:textColor="#60716B" />
+                </LinearLayout>
+                <TextView style="@style/Boad.Body" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="20dp"
+                    android:text="A pausa terminou. A proteção só será desligada se você confirmar na próxima etapa." />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/duration_panel" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                <TextView style="@style/Boad.Badge" android:layout_width="wrap_content"
+                    android:layout_height="36dp" android:text="•  PROTEÇÃO ATIVA" />
+                <TextView style="@style/Boad.Eyebrow" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="20dp"
+                    android:text="ÚLTIMA ETAPA" />
+                <TextView style="@style/Boad.Title" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="12dp"
+                    android:text="Por quanto tempo?" android:accessibilityHeading="true" />
+                <TextView style="@style/Boad.Body" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="12dp"
+                    android:text="Escolha como deseja manter a proteção desativada." />
+                <LinearLayout android:id="@+id/manual_option" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:minHeight="84dp" android:layout_marginTop="16dp"
+                    android:background="@drawable/option_selected" android:gravity="center_vertical"
+                    android:paddingLeft="16dp" android:paddingRight="14dp"
+                    android:paddingTop="12dp" android:paddingBottom="12dp"
+                    android:orientation="horizontal" android:clickable="true" android:focusable="true">
+                    <ImageView android:id="@+id/manual_radio" android:layout_width="19dp"
+                        android:layout_height="19dp" android:src="@drawable/radio_on"
+                        android:importantForAccessibility="no" />
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginLeft="13dp" android:orientation="vertical">
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                            android:text="Até eu ativar novamente" android:textColor="#1B332E"
+                            android:textSize="16sp" android:fontFamily="sans-medium" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp" android:text="Você poderá reativar a qualquer momento."
+                            android:textColor="#60716B" android:textSize="13sp" />
+                    </LinearLayout>
+                </LinearLayout>
+                <LinearLayout android:id="@+id/date_option" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:minHeight="84dp" android:layout_marginTop="12dp"
+                    android:background="@drawable/option_unselected" android:gravity="center_vertical"
+                    android:paddingLeft="16dp" android:paddingRight="14dp"
+                    android:paddingTop="12dp" android:paddingBottom="12dp"
+                    android:orientation="horizontal" android:clickable="true" android:focusable="true">
+                    <ImageView android:id="@+id/date_radio" android:layout_width="19dp"
+                        android:layout_height="19dp" android:src="@drawable/radio_off"
+                        android:importantForAccessibility="no" />
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginLeft="13dp" android:orientation="vertical">
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                            android:text="Até uma data e hora" android:textColor="#1B332E"
+                            android:textSize="16sp" android:fontFamily="sans-medium" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp" android:text="Escolher um momento para o retorno."
+                            android:textColor="#60716B" android:textSize="13sp" />
+                    </LinearLayout>
+                </LinearLayout>
+                <Button android:id="@+id/choose_date" style="@style/Boad.Action"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp" android:text="Selecionar data e hora" />
+                <TextView android:id="@+id/chosen_date" style="@style/Boad.Body"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp" android:padding="16dp"
+                    android:background="@drawable/note_green" android:orientation="horizontal"
+                    android:gravity="center_vertical">
+                    <ImageView android:layout_width="18dp" android:layout_height="18dp"
+                        android:src="@drawable/note_lock" android:importantForAccessibility="no" />
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_weight="1" android:layout_marginLeft="10dp"
+                        android:textSize="14sp" android:textColor="#236A52"
+                        android:lineSpacingExtra="2dp"
+                        android:text="A proteção ainda está ativa. Ela só será desligada após sua confirmação." />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/disabled_panel" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                <TextView style="@style/Boad.Badge" android:layout_width="wrap_content"
+                    android:layout_height="36dp" android:background="@drawable/chip_amber"
+                    android:textColor="#9F5D16" android:text="•  DESATIVADA" />
+                <FrameLayout android:layout_width="142dp" android:layout_height="142dp"
+                    android:layout_gravity="center_horizontal" android:layout_marginTop="20dp"
+                    android:background="@drawable/halo_amber">
+                    <ImageView android:layout_width="58dp" android:layout_height="58dp"
+                        android:layout_gravity="center" android:src="@drawable/alert_triangle"
+                        android:importantForAccessibility="no" />
+                </FrameLayout>
+                <TextView style="@style/Boad.Title" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="18dp"
+                    android:text="Proteção&#10;desativada." android:accessibilityHeading="true" />
+                <TextView android:id="@+id/disabled_description" style="@style/Boad.Body"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp" />
+                <TextView android:id="@+id/disabled_note" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="16dp"
+                    android:background="@drawable/note_amber" android:padding="16dp"
+                    android:textSize="14sp" android:textColor="#9F5D16"
+                    android:drawableStart="@drawable/note_alert" android:drawablePadding="10dp"
+                    android:lineSpacingExtra="2dp" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/setup_panel" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                <TextView style="@style/Boad.Eyebrow" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:text="BEM-VINDO AO B.O.A.D" />
+                <TextView style="@style/Boad.Title" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="14dp"
+                    android:text="Uma pausa começa&#10;com uma intenção." android:accessibilityHeading="true" />
+                <TextView style="@style/Boad.Body" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="14dp"
+                    android:text="Escreva uma mensagem para ler caso você queira desativar a proteção." />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="28dp" android:labelFor="@id/message_input"
+                    android:text="Sua mensagem" android:textSize="14sp" android:textColor="#1B332E" />
+                <EditText android:id="@+id/message_input" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:minHeight="152dp"
+                    android:layout_marginTop="10dp" android:padding="18dp"
+                    android:gravity="top|start" android:background="@drawable/card_outline"
+                    android:inputType="textCapSentences|textMultiLine|textNoSuggestions"
+                    android:maxLength="2000" android:hint="@string/message_hint"
+                    android:textColor="#1B332E" android:textSize="17sp"
+                    android:importantForAutofill="noExcludeDescendants" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp" android:padding="18dp" android:orientation="vertical"
+                    android:background="@drawable/card_outline">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:text="Fotos para este momento" android:textColor="#1B332E"
+                        android:textSize="17sp" android:fontFamily="sans-medium" />
+                    <TextView android:id="@+id/setup_photo_count" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:layout_marginTop="6dp"
+                        android:textColor="#60716B" android:textSize="13sp" />
+                    <LinearLayout android:id="@+id/setup_photo_grid" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:layout_marginTop="12dp"
+                        android:orientation="horizontal" />
+                    <Button android:id="@+id/setup_add_photo" style="@style/Boad.Action"
+                        android:layout_width="match_parent" android:layout_height="52dp"
+                        android:layout_marginTop="12dp" android:background="@drawable/button_outline"
+                        android:text="Adicionar fotos" android:textColor="#236A52" />
+                </LinearLayout>
+                <TextView style="@style/Boad.Body" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="14dp"
+                    android:text="Sua mensagem e suas fotos ficam apenas neste aparelho." />
+                <TextView style="@style/Boad.Body" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="24dp"
+                    android:text="Ao ativar, o Android pedirá sua autorização para criar uma VPN local." />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/generic_panel" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                <TextView android:id="@+id/generic_badge" style="@style/Boad.Badge"
+                    android:layout_width="wrap_content" android:layout_height="28dp" />
+                <FrameLayout android:id="@+id/generic_halo" android:layout_width="142dp"
+                    android:layout_height="142dp" android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="22dp" android:background="@drawable/halo_green">
+                    <ImageView android:id="@+id/generic_icon" android:layout_width="52dp"
+                        android:layout_height="52dp" android:layout_gravity="center"
+                        android:src="@drawable/shield_outline" android:importantForAccessibility="no" />
+                </FrameLayout>
+                <TextView android:id="@+id/generic_title" style="@style/Boad.Title"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp" android:accessibilityHeading="true" />
+                <TextView android:id="@+id/generic_description" style="@style/Boad.Body"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout android:id="@+id/action_area" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="vertical"
+        android:paddingBottom="68dp">
+        <TextView android:id="@+id/action_error" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:visibility="gone"
+            android:layout_marginBottom="10dp" android:textSize="14sp"
+            android:textColor="#BA1A1A" android:accessibilityLiveRegion="polite" />
+        <TextView android:id="@+id/action_hint" style="@style/Boad.Body"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center" android:textSize="13sp"
+            android:layout_marginBottom="10dp" />
+        <Button android:id="@+id/primary_action" style="@style/Boad.Action"
+            android:layout_width="match_parent" android:layout_height="54dp"
+            android:background="@drawable/button_fill" android:textColor="#FFFFFF" />
+        <Button android:id="@+id/secondary_action" style="@style/Boad.Action"
+            android:layout_width="match_parent" android:layout_height="54dp"
+            android:layout_marginTop="9dp" android:background="@drawable/button_outline"
+            android:textColor="#236A52" android:visibility="gone" />
+    </LinearLayout>
+</LinearLayout>
+<include android:id="@+id/aux_root" layout="@layout/aux_screen"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:visibility="gone" />
+</FrameLayout>

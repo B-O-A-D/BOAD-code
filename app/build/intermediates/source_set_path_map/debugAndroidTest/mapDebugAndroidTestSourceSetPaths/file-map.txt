@@ -1,0 +1,6 @@
+com.ba.protector.test.app-core-1.6.1-0 C:\Users\fabio\.gradle\caches\8.11.1\transforms\12286cab07934be1c720b39e373759a3\transformed\core-1.6.1\res
+com.ba.protector.test.app-tracing-1.1.0-1 C:\Users\fabio\.gradle\caches\8.11.1\transforms\d1fc50f0d3537ce42aefa137e4725e02\transformed\tracing-1.1.0\res
+com.ba.protector.test.app-androidTest-2 C:\Users\fabio\Downloads\BA\B.O.A.D\app\build\generated\res\resValues\androidTest\debug
+com.ba.protector.test.app-mergeDebugAndroidTestResources-3 C:\Users\fabio\Downloads\BA\B.O.A.D\app\build\intermediates\incremental\debugAndroidTest\mergeDebugAndroidTestResources\merged.dir
+com.ba.protector.test.app-mergeDebugAndroidTestResources-4 C:\Users\fabio\Downloads\BA\B.O.A.D\app\build\intermediates\incremental\debugAndroidTest\mergeDebugAndroidTestResources\stripped.dir
+com.ba.protector.test.app-debugAndroidTest-5 C:\Users\fabio\Downloads\BA\B.O.A.D\app\build\intermediates\merged_res\debugAndroidTest\mergeDebugAndroidTestResources

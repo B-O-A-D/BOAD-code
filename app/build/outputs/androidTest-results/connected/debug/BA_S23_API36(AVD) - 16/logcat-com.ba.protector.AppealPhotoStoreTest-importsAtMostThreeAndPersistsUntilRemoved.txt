@@ -1,0 +1,35 @@
+11-17 00:26:46.704  8671  8691 I TestRunner: started: importsAtMostThreeAndPersistsUntilRemoved(com.ba.protector.AppealPhotoStoreTest)
+11-17 00:26:46.900  1425  1972 I ogle.android.as: AssetManager2(0x760ccdfac8f8) locale list changing from [] to [en-US]
+11-17 00:26:46.901  1370  1493 I .apps.wellbeing: AssetManager2(0x760ccdef7b38) locale list changing from [] to [en-US]
+11-17 00:26:46.913  1425  1972 I AiAiEcho: EchoSearch: WidgetFetcherImpl is initialized with [34] widgets [reason=package added for userId: 0]
+11-17 00:26:46.933  1370  1493 I .apps.wellbeing: AssetManager2(0x760ccdee3318) locale list changing from [] to [en-US]
+11-17 00:26:46.954  1370  1493 I .apps.wellbeing: AssetManager2(0x760ccdeee538) locale list changing from [] to [en-US]
+11-17 00:26:46.967  1370  1493 I .apps.wellbeing: AssetManager2(0x760ccdf04658) locale list changing from [] to [en-US]
+11-17 00:26:46.990  1370  1493 I .apps.wellbeing: AssetManager2(0x760ccdee74b8) locale list changing from [] to [en-US]
+11-17 00:26:47.006  1370  1493 I .apps.wellbeing: AssetManager2(0x760ccdeffe78) locale list changing from [] to [en-US]
+11-17 00:26:47.013   481   517 I netd    : setProcSysNet(4, 2, wlan0, retrans_time_ms, 750) <3.96ms>
+11-17 00:26:47.015   481   519 I netd    : setProcSysNet(4, 2, wlan0, ucast_solicit, 10) <0.10ms>
+11-17 00:26:47.017   481   519 I netd    : setProcSysNet(6, 2, wlan0, retrans_time_ms, 750) <0.19ms>
+11-17 00:26:47.018  1370  1493 I .apps.wellbeing: AssetManager2(0x760ccdee3638) locale list changing from [] to [en-US]
+11-17 00:26:47.021   481   519 I netd    : setProcSysNet(6, 2, wlan0, ucast_solicit, 10) <0.08ms>
+11-17 00:26:47.043  1370  1493 I .apps.wellbeing: AssetManager2(0x760ccdefa0b8) locale list changing from [] to [en-US]
+11-17 00:26:47.058  1370  1493 I .apps.wellbeing: AssetManager2(0x760ccdef8498) locale list changing from [] to [en-US]
+11-17 00:26:47.075  1370  1493 I .apps.wellbeing: AssetManager2(0x760ccdf007d8) locale list changing from [] to [en-US]
+11-17 00:26:47.108  1370  1493 I .apps.wellbeing: AssetManager2(0x760ccdf04978) locale list changing from [] to [en-US]
+11-17 00:26:47.122  1370  1493 I .apps.wellbeing: AssetManager2(0x760ccdefe258) locale list changing from [] to [en-US]
+11-17 00:26:47.142  1370  1493 I .apps.wellbeing: AssetManager2(0x760ccdeed598) locale list changing from [] to [en-US]
+11-17 00:26:47.157  1370  1493 I .apps.wellbeing: AssetManager2(0x760ccdeea078) locale list changing from [] to [en-US]
+11-17 00:26:47.179  1370  1493 I .apps.wellbeing: AssetManager2(0x760ccdf01db8) locale list changing from [] to [en-US]
+11-17 00:26:47.185  8671  8691 W HWUI    : Image decoding logging dropped!
+11-17 00:26:47.211  1370  1493 I .apps.wellbeing: AssetManager2(0x760ccdef23b8) locale list changing from [] to [en-US]
+11-17 00:26:47.238  8671  8691 W HWUI    : Image decoding logging dropped!
+11-17 00:26:47.267  1370  1493 I .apps.wellbeing: AssetManager2(0x760ccdf00198) locale list changing from [] to [en-US]
+11-17 00:26:47.289  8671  8691 W HWUI    : Image decoding logging dropped!
+11-17 00:26:47.297  1370  1493 I .apps.wellbeing: AssetManager2(0x760ccdf06ef8) locale list changing from [] to [en-US]
+11-17 00:26:47.320  1370  1493 I .apps.wellbeing: AssetManager2(0x760ccdef2098) locale list changing from [] to [en-US]
+11-17 00:26:47.341  1370  1493 I .apps.wellbeing: AssetManager2(0x760ccdee77d8) locale list changing from [] to [en-US]
+11-17 00:26:47.350  1370  1493 I .apps.wellbeing: AssetManager2(0x760ccdeef4d8) locale list changing from [] to [en-US]
+11-17 00:26:47.375  1370  1493 I .apps.wellbeing: AssetManager2(0x760ccdee61f8) locale list changing from [] to [en-US]
+11-17 00:26:47.396  8671  8691 W HWUI    : Image decoding logging dropped!
+11-17 00:26:47.402  3176  7921 W chromium: [WARNING:ev_root_ca_metadata.cc(119)] Not implemented
+11-17 00:26:47.457  8671  8691 I TestRunner: finished: importsAtMostThreeAndPersistsUntilRemoved(com.ba.protector.AppealPhotoStoreTest)

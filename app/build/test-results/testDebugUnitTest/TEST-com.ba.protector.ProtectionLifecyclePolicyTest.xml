@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ba.protector.ProtectionLifecyclePolicyTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-20T17:02:00" hostname="JFABIOGUIMARAES" time="0.006">
+  <properties/>
+  <testcase name="missingMarkerCannotAuthorizeOldWait" classname="com.ba.protector.ProtectionLifecyclePolicyTest" time="0.003"/>
+  <testcase name="expiredDateRequestsActivationAtExactDeadline" classname="com.ba.protector.ProtectionLifecyclePolicyTest" time="0.0"/>
+  <testcase name="bootChangeDoesNotAlterManualDisable" classname="com.ba.protector.ProtectionLifecyclePolicyTest" time="0.0"/>
+  <testcase name="sameBootPreservesWait" classname="com.ba.protector.ProtectionLifecyclePolicyTest" time="0.0"/>
+  <testcase name="readyFromPreviousBootRequiresAnotherWait" classname="com.ba.protector.ProtectionLifecyclePolicyTest" time="0.0"/>
+  <testcase name="rebootRespectsUserChosenDisableState" classname="com.ba.protector.ProtectionLifecyclePolicyTest" time="0.001"/>
+  <testcase name="rebootRestoresPreviouslyRequestedProtection" classname="com.ba.protector.ProtectionLifecyclePolicyTest" time="0.0"/>
+  <testcase name="changedBootRestartsWaitEvenWhenNewUptimeExceedsOldUptime" classname="com.ba.protector.ProtectionLifecyclePolicyTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

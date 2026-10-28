@@ -1,0 +1,3 @@
+com.ba.protector.test
+style WhiteBackgroundDialogTheme
+style WhiteBackgroundTheme

@@ -1,0 +1,178 @@
+[
+    {
+        "merged": "com.ba.protector.app-release-5:/drawable_note_amber.xml.flat",
+        "source": "com.ba.protector.app-main-6:/drawable/note_amber.xml"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/drawable_note_alert.xml.flat",
+        "source": "com.ba.protector.app-main-6:/drawable/note_alert.xml"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/drawable_halo_green.xml.flat",
+        "source": "com.ba.protector.app-main-6:/drawable/halo_green.xml"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "com.ba.protector.app-main-6:/mipmap-anydpi-v26/ic_launcher.xml"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/drawable_notification_anchor.xml.flat",
+        "source": "com.ba.protector.app-main-6:/drawable/notification_anchor.xml"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/drawable_back_arrow.xml.flat",
+        "source": "com.ba.protector.app-main-6:/drawable/back_arrow.xml"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/drawable_radio_on.xml.flat",
+        "source": "com.ba.protector.app-main-6:/drawable/radio_on.xml"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/drawable_time_box.xml.flat",
+        "source": "com.ba.protector.app-main-6:/drawable/time_box.xml"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/drawable_calendar_selected.xml.flat",
+        "source": "com.ba.protector.app-main-6:/drawable/calendar_selected.xml"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/drawable_button_outline.xml.flat",
+        "source": "com.ba.protector.app-main-6:/drawable/button_outline.xml"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/drawable_appeal_photo_frame.xml.flat",
+        "source": "com.ba.protector.app-main-6:/drawable/appeal_photo_frame.xml"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/layout_aux_screen.xml.flat",
+        "source": "com.ba.protector.app-main-6:/layout/aux_screen.xml"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/drawable_note_green.xml.flat",
+        "source": "com.ba.protector.app-main-6:/drawable/note_green.xml"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/raw_adult_domains.txt.flat",
+        "source": "com.ba.protector.app-main-6:/raw/adult_domains.txt"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/drawable_card_error.xml.flat",
+        "source": "com.ba.protector.app-main-6:/drawable/card_error.xml"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/mipmap-anydpi_ic_launcher.xml.flat",
+        "source": "com.ba.protector.app-main-6:/mipmap-anydpi/ic_launcher.xml"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/drawable_alert_triangle.xml.flat",
+        "source": "com.ba.protector.app-main-6:/drawable/alert_triangle.xml"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/drawable_warning.xml.flat",
+        "source": "com.ba.protector.app-main-6:/drawable/warning.xml"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/drawable_option_selected.xml.flat",
+        "source": "com.ba.protector.app-main-6:/drawable/option_selected.xml"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/drawable_ic_launcher_foreground.xml.flat",
+        "source": "com.ba.protector.app-main-6:/drawable/ic_launcher_foreground.xml"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/drawable_brand_mark.xml.flat",
+        "source": "com.ba.protector.app-main-6:/drawable/brand_mark.xml"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/drawable_card_outline.xml.flat",
+        "source": "com.ba.protector.app-main-6:/drawable/card_outline.xml"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/drawable_shield.xml.flat",
+        "source": "com.ba.protector.app-main-6:/drawable/shield.xml"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/drawable_switch_thumb_shape.xml.flat",
+        "source": "com.ba.protector.app-main-6:/drawable/switch_thumb_shape.xml"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/drawable_option_unselected.xml.flat",
+        "source": "com.ba.protector.app-main-6:/drawable/option_unselected.xml"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/drawable_chip_green.xml.flat",
+        "source": "com.ba.protector.app-main-6:/drawable/chip_green.xml"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/drawable_button_pill.xml.flat",
+        "source": "com.ba.protector.app-main-6:/drawable/button_pill.xml"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/drawable_radio_off.xml.flat",
+        "source": "com.ba.protector.app-main-6:/drawable/radio_off.xml"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/drawable_settings_circle.xml.flat",
+        "source": "com.ba.protector.app-main-6:/drawable/settings_circle.xml"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/layout_appeal_photo_dialog.xml.flat",
+        "source": "com.ba.protector.app-main-6:/layout/appeal_photo_dialog.xml"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/drawable_note_document.xml.flat",
+        "source": "com.ba.protector.app-main-6:/drawable/note_document.xml"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/layout_activity_main.xml.flat",
+        "source": "com.ba.protector.app-main-6:/layout/activity_main.xml"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/layout_appeal_photo_fullscreen.xml.flat",
+        "source": "com.ba.protector.app-main-6:/layout/appeal_photo_fullscreen.xml"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/drawable_appeal_dialog_card.xml.flat",
+        "source": "com.ba.protector.app-main-6:/drawable/appeal_dialog_card.xml"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/drawable_shield_outline.xml.flat",
+        "source": "com.ba.protector.app-main-6:/drawable/shield_outline.xml"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/drawable_tune.xml.flat",
+        "source": "com.ba.protector.app-main-6:/drawable/tune.xml"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/drawable_note_lock.xml.flat",
+        "source": "com.ba.protector.app-main-6:/drawable/note_lock.xml"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/drawable_halo_amber.xml.flat",
+        "source": "com.ba.protector.app-main-6:/drawable/halo_amber.xml"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/drawable_search_outline.xml.flat",
+        "source": "com.ba.protector.app-main-6:/drawable/search_outline.xml"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/drawable_warning_panel.xml.flat",
+        "source": "com.ba.protector.app-main-6:/drawable/warning_panel.xml"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/drawable_chip_amber.xml.flat",
+        "source": "com.ba.protector.app-main-6:/drawable/chip_amber.xml"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/drawable_switch_track_shape.xml.flat",
+        "source": "com.ba.protector.app-main-6:/drawable/switch_track_shape.xml"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/drawable_button_fill.xml.flat",
+        "source": "com.ba.protector.app-main-6:/drawable/button_fill.xml"
+    },
+    {
+        "merged": "com.ba.protector.app-release-5:/drawable_panel.xml.flat",
+        "source": "com.ba.protector.app-main-6:/drawable/panel.xml"
+    }
+]

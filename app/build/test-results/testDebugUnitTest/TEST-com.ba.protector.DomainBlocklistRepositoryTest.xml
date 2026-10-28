@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ba.protector.DomainBlocklistRepositoryTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-20T17:02:00" hostname="JFABIOGUIMARAES" time="0.05">
+  <properties/>
+  <testcase name="normalizesHostsFormatAndComments" classname="com.ba.protector.DomainBlocklistRepositoryTest" time="0.049"/>
+  <testcase name="blocksOnlyDomainBoundaries" classname="com.ba.protector.DomainBlocklistRepositoryTest" time="0.0"/>
+  <testcase name="ignoresInvalidEntriesAndLocalhost" classname="com.ba.protector.DomainBlocklistRepositoryTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

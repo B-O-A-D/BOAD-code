@@ -1,0 +1,107 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.ba.protector"
+4    android:versionCode="1"
+5    android:versionName="1.0" >
+6
+7    <uses-sdk
+8        android:minSdkVersion="23"
+9        android:targetSdkVersion="36" />
+10
+11    <uses-permission android:name="android.permission.INTERNET" />
+11-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:2:5-67
+11-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:2:22-64
+12    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+12-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:3:5-77
+12-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:3:22-74
+13    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+13-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:4:5-89
+13-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:4:22-86
+14    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+14-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:5:5-81
+14-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:5:22-78
+15
+16    <application
+16-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:6:5-42:19
+17        android:allowBackup="false"
+17-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:7:9-36
+18        android:extractNativeLibs="false"
+19        android:icon="@mipmap/ic_launcher"
+19-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:8:9-43
+20        android:label="@string/app_name"
+20-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:10:9-41
+21        android:roundIcon="@mipmap/ic_launcher"
+21-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:9:9-48
+22        android:theme="@style/Theme.Boad" >
+22-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:11:9-42
+23        <service
+23-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:12:9-24:19
+24            android:name="com.ba.protector.BlockVpnService"
+24-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:13:13-44
+25            android:exported="false"
+25-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:14:13-37
+26            android:foregroundServiceType="specialUse"
+26-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:16:13-55
+27            android:permission="android.permission.BIND_VPN_SERVICE" >
+27-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:15:13-69
+28            <intent-filter>
+28-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:17:13-19:29
+29                <action android:name="android.net.VpnService" />
+29-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:18:17-65
+29-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:18:25-62
+30            </intent-filter>
+31
+32            <property
+32-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:20:13-22:74
+33                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+33-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:21:17-76
+34                android:value="User-initiated local DNS filtering VPN" />
+34-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:22:17-71
+35
+36            <meta-data
+36-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:23:13-105
+37                android:name="android.net.VpnService.SUPPORTS_ALWAYS_ON"
+37-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:23:24-80
+38                android:value="false" />
+38-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:23:81-102
+39        </service>
+40
+41        <receiver
+41-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:25:9-32:20
+42            android:name="com.ba.protector.ProtectionBootReceiver"
+42-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:26:13-51
+43            android:exported="false" >
+43-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:27:13-37
+44            <intent-filter>
+44-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:28:13-31:29
+45                <action android:name="android.intent.action.BOOT_COMPLETED" />
+45-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:29:17-79
+45-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:29:25-76
+46                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+46-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:30:17-84
+46-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:30:25-81
+47            </intent-filter>
+48        </receiver>
+49
+50        <activity
+50-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:33:9-41:20
+51            android:name="com.ba.protector.MainActivity"
+51-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:34:13-41
+52            android:exported="true"
+52-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:35:13-36
+53            android:windowSoftInputMode="adjustResize" >
+53-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:36:13-55
+54            <intent-filter>
+54-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:37:13-40:29
+55                <action android:name="android.intent.action.MAIN" />
+55-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:38:17-69
+55-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:38:25-66
+56
+57                <category android:name="android.intent.category.LAUNCHER" />
+57-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:39:17-77
+57-->C:\Users\fabio\Downloads\BA\B.O.A.D\app\src\main\AndroidManifest.xml:39:27-74
+58            </intent-filter>
+59        </activity>
+60    </application>
+61
+62</manifest>

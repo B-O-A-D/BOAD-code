@@ -1,0 +1,5 @@
+-keep class com.ba.protector.BlockVpnService { <init>(); }
+-keep class com.ba.protector.MainActivity { <init>(); }
+-keep class com.ba.protector.ProtectionBootReceiver { <init>(); }
+-keep class com.ba.protector.ReflectionTimerView { <init>(android.content.Context, android.util.AttributeSet); }
+

@@ -1,0 +1,46 @@
+INFORMAÇÕES: Constructing runner from config.
+INFORMAÇÕES: Configuring Android Instrumentation driver: android_instrumentation_runtime {
+  instrumentation_info {
+    app_package: "com.ba.protector"
+    test_package: "com.ba.protector.test"
+    test_runner_class: "androidx.test.runner.AndroidJUnitRunner"
+  }
+  instrumentation_args {
+    args_map {
+      key: "additionalTestOutputDir"
+      value: "/sdcard/Android/media/com.ba.protector/additional_test_output"
+    }
+  }
+}
+am_instrument_timeout: 31536000
+
+INFORMAÇÕES: Configuring AndroidTestApkInstallerPlugin: apks_to_install {
+  apk_paths: "C:\\Users\\fabio\\Downloads\\BA\\B.O.A.D\\app\\build\\outputs\\apk\\debug\\app-debug.apk"
+  install_options {
+  }
+  uninstall_after_test: true
+}
+apks_to_install {
+  apk_paths: "C:\\Users\\fabio\\Downloads\\BA\\B.O.A.D\\app\\build\\outputs\\apk\\androidTest\\debug\\app-debug-androidTest.apk"
+  install_options {
+  }
+  uninstall_after_test: true
+}
+
+INFORMAÇÕES: No installables found in test fixture. Nothing to install.
+INFORMAÇÕES: Installing [C:\Users\fabio\Downloads\BA\B.O.A.D\app\build\outputs\apk\debug\app-debug.apk] on device emulator-5554.
+INFORMAÇÕES: Installing [C:\Users\fabio\Downloads\BA\B.O.A.D\app\build\outputs\apk\androidTest\debug\app-debug-androidTest.apk] on device emulator-5554.
+INFORMAÇÕES: Start logcat streaming.
+INFORMAÇÕES: Running Android Instrumentation driver.
+INFORMAÇÕES: Copying files from device to host: /sdcard/Android/media/com.ba.protector/additional_test_output to C:\Users\fabio\Downloads\BA\B.O.A.D\app\build\outputs\connected_android_test_additional_output\debugAndroidTest\connected\BA_S23_API36(AVD) - 16
+INFORMAÇÕES: Stop logcat streaming.
+INFORMAÇÕES: Uninstalling com.ba.protector for device emulator-5554.
+INFORMAÇÕES: Uninstalling com.ba.protector.test for device emulator-5554.
+INFORMAÇÕES: Execute com.ba.protector.AppealPhotoStoreTest.importsAtMostThreeAndPersistsUntilRemoved: PASSED
+INFORMAÇÕES: Execute com.ba.protector.AppealPhotoStoreTest.ignoresInvalidImage: PASSED
+INFORMAÇÕES: Execute com.ba.protector.PhotoBitmapLoaderTest.doesNotEnlargeSmallPhoto: PASSED
+INFORMAÇÕES: Execute com.ba.protector.PhotoBitmapLoaderTest.decodesLargePhotoWithinThumbnailBounds: PASSED
+INFORMAÇÕES: Execute com.ba.protector.ProtectionStateStoreTest.testInitialStateWithoutMessageRequiresSetup: PASSED
+INFORMAÇÕES: Execute com.ba.protector.ProtectionStateStoreTest.testSaveAndRestorePreservesMessageModeAndTimestamps: PASSED
+INFORMAÇÕES: Execute com.ba.protector.ProtectionStateStoreTest.blankMessageDoesNotReplaceSavedMessage: PASSED
+INFORMAÇÕES: Execute com.ba.protector.ProtectionStateStoreTest.updatingMessagePreservesProtectionAndWait: PASSED

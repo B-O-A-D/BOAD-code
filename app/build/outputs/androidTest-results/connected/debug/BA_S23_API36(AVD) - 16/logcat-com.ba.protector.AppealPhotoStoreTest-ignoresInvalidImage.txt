@@ -1,0 +1,2 @@
+11-17 00:26:47.465  8671  8691 I TestRunner: started: ignoresInvalidImage(com.ba.protector.AppealPhotoStoreTest)
+11-17 00:26:47.487  8671  8691 I TestRunner: finished: ignoresInvalidImage(com.ba.protector.AppealPhotoStoreTest)

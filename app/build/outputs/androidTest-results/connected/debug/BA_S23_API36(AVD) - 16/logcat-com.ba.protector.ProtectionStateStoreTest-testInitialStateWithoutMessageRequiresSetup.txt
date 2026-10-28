@@ -1,0 +1,2 @@
+11-17 00:26:47.590  8671  8691 I TestRunner: started: testInitialStateWithoutMessageRequiresSetup(com.ba.protector.ProtectionStateStoreTest)
+11-17 00:26:47.638  8671  8691 I TestRunner: finished: testInitialStateWithoutMessageRequiresSetup(com.ba.protector.ProtectionStateStoreTest)

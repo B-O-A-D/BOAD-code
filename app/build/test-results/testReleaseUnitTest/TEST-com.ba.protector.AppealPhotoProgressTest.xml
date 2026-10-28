@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ba.protector.AppealPhotoProgressTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-17T00:02:56" hostname="JFABIOGUIMARAES" time="0.001">
+  <properties/>
+  <testcase name="aNewRequestStartsWithFirstPhoto" classname="com.ba.protector.AppealPhotoProgressTest" time="0.0"/>
+  <testcase name="restoredProgressResumesCurrentPhoto" classname="com.ba.protector.AppealPhotoProgressTest" time="0.0"/>
+  <testcase name="threePhotosRequireThreeAdvances" classname="com.ba.protector.AppealPhotoProgressTest" time="0.0"/>
+  <testcase name="zeroPhotosGoDirectlyToMessage" classname="com.ba.protector.AppealPhotoProgressTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
