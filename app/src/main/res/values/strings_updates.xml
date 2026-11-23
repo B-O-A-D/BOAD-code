@@ -1,0 +1,21 @@
+<resources>
+    <string name="settings_description">Configurações</string>
+    <string name="settings_update_description">Configurações. Atualização disponível.</string>
+    <string name="update_section">Atualização do app</string>
+    <string name="update_installed">Versão instalada: %1$s</string>
+    <string name="update_available">Versão %1$s disponível.</string>
+    <string name="update_none">Nenhuma atualização disponível.</string>
+    <string name="update_check">Buscar atualização</string>
+    <string name="update_checking">Buscando atualizações…</string>
+    <string name="update_apply">Atualizar</string>
+    <string name="update_prompt_title">Atualização disponível</string>
+    <string name="update_prompt_message">A versão %1$s do B.O.A.D. está disponível. Você pode atualizar agora ou mais tarde em Configurações.</string>
+    <string name="update_now">Atualizar agora</string>
+    <string name="update_later">Agora não</string>
+    <string name="update_downloading">Baixando e verificando a atualização…</string>
+    <string name="update_check_failed">Não foi possível buscar atualizações. Tente novamente mais tarde.</string>
+    <string name="update_download_failed">Não foi possível baixar ou verificar a atualização. Tente novamente.</string>
+    <string name="update_invalid_apk">Este APK tem versão ou assinatura incompatível com a instalação atual.</string>
+    <string name="update_installer_failed">Não foi possível abrir o instalador do Android. Tente novamente.</string>
+    <string name="update_permission_needed">Para atualizar por aqui, autorize o B.O.A.D. a solicitar instalações nas configurações do Android.</string>
+</resources>

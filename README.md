@@ -56,3 +56,7 @@ Se houver mais de um dispositivo, use `adb -s SERIAL` nos comandos de instalaç�
 4. Reative a proteção, reinicie o aparelho e, após desbloqueá-lo, confira se a VPN voltou. Para testar a revogação, desconecte a VPN nas configurações do Android, volte ao app e use **Restaurar proteção**.
 
 A validação no emulador e os casos para repetir no aparelho estão em [Testes do MVP](docs/testes-mvp.md). Use um emulador descartável para os testes instrumentados, pois a reinstalação feita pelo Gradle pode remover os dados locais do app.
+
+## Distribuir atualizações
+
+O [guia de atualizações](docs/atualizacoes.md) explica como assinar e publicar os APKs para que o app ofereça uma nova versão ao usuário.

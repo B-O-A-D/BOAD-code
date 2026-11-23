@@ -25,6 +25,7 @@ class MainActivity : Activity() {
     private lateinit var controller: DeactivationController
     private lateinit var auxScreens: AuxScreens
     private lateinit var appealPhotosUi: AppealPhotosUi
+    private lateinit var updates: AppUpdateUi
     private val appealPhotoStore by lazy { AppealPhotoStore(this) }
     private var appealPhotoProgress = AppealPhotoProgress()
     private var appealPhotoDialog: AppealPhotoDialog? = null
@@ -72,6 +73,10 @@ class MainActivity : Activity() {
                 render(store.load())
             }, savedInstanceState)
         appealPhotosUi = AppealPhotosUi(this)
+        updates = AppUpdateUi(this, {
+            auxScreens.isMain && !consentPending && !startPending && !BlockVpnService.isStarting &&
+                store.load().mode !in setOf(ProtectionMode.WAITING, ProtectionMode.READY_TO_DISABLE)
+        }, savedInstanceState)
         findViewById<View>(android.R.id.content).setOnApplyWindowInsetsListener { view, insets ->
             view.setPadding(insets.systemWindowInsetLeft, insets.systemWindowInsetTop,
                 insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
@@ -92,16 +97,19 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        updates.resume()
         handler.removeCallbacks(ticker)
         handler.post(ticker)
     }
 
     override fun onPause() {
+        updates.pause()
         handler.removeCallbacks(ticker)
         super.onPause()
     }
 
     override fun onDestroy() {
+        updates.destroy()
         appealPhotoDialog?.dismiss()
         appealPhotoDialog = null
         super.onDestroy()
@@ -116,6 +124,7 @@ class MainActivity : Activity() {
         outState.putInt("appeal_photos_viewed", appealPhotoProgress.viewed)
         outState.putBoolean("date_option", selectedDateOption)
         auxScreens.saveState(outState)
+        updates.saveState(outState)
         super.onSaveInstanceState(outState)
     }
 
@@ -152,6 +161,7 @@ class MainActivity : Activity() {
             snapshot = controller.completeWait(SystemClock.elapsedRealtime())
         }
         render(snapshot)
+        updates.offerIfReady()
     }
 
     private fun shouldRecoverAfterExit(snapshot: ProtectionSnapshot): Boolean {
@@ -355,6 +365,7 @@ class MainActivity : Activity() {
     @Deprecated("Uses the native Activity result API for the minimal Views app")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (updates.onActivityResult(requestCode)) return
         if (appealPhotosUi.onActivityResult(requestCode, resultCode, data)) return
         if (requestCode != VPN_REQUEST) return
         consentPending = false

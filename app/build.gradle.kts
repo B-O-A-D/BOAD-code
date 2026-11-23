@@ -16,8 +16,8 @@ android {
         applicationId = "com.ba.protector"
         minSdk = 23
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = providers.gradleProperty("boadVersionCode").map { it.toInt() }.getOrElse(2)
+        versionName = providers.gradleProperty("boadVersionName").getOrElse("0.0.2")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
