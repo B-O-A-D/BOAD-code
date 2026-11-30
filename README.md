@@ -8,7 +8,7 @@ O B.O.A.D. é um aplicativo Android para quem quer bloquear sites adultos no pr�
 - **Pausa para decidir.** Ao pedir a desativação, a proteção continua ativa durante 20 minutos. Depois da pausa, o app mostra as fotos escolhidas, se houver, uma por vez, e a mensagem escrita pelo usuário. É possível manter a proteção ou confirmar a desativação até reativá-la manualmente ou até uma data e hora. O app verifica o prazo ao abrir, enquanto estiver em primeiro plano e após a reinicialização do aparelho.
 - **Recuperação da proteção.** Uma perda temporária de rede pode interromper consultas DNS enquanto a VPN permanece conectada. O app tenta restaurar o filtro após reiniciar o aparelho, se a proteção estava ativa e a autorização do Android continua válida. Se o Android revogar a autorização, a restauração precisa ser feita pelo usuário.
 
-A mensagem e as até três fotos ficam no aparelho. O app encaminha as consultas DNS permitidas ao resolvedor da Cloudflare. A cobertura é limitada à lista embutida e às consultas que passam pelo filtro, que trabalha com DNS UDP sobre IPv4. Navegadores e apps que usam DNS próprio ou criptografado podem ficar fora dessa cobertura. Veja a [origem da lista e os limites do filtro](docs/blocklist-source.md).
+A mensagem e as até três fotos ficam no aparelho. O app encaminha as consultas DNS permitidas para o resolvedor da rede em uso. A cobertura é limitada à lista embutida e às consultas que passam pelo filtro, que trabalha com DNS UDP sobre IPv4. Navegadores e apps que usam DNS próprio ou criptografado podem ficar fora dessa cobertura. Veja a [origem da lista e os limites do filtro](docs/blocklist-source.md).
 
 ## Tecnologias
 
