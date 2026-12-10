@@ -2,9 +2,13 @@ package com.ba.protector
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.Gravity
@@ -19,6 +23,7 @@ import android.widget.Switch
 import android.widget.TableLayout
 import android.widget.TableRow
 import android.widget.TextView
+import android.widget.Toast
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -51,6 +56,15 @@ class AuxScreens(
     init {
         activity.findViewById<ImageButton>(R.id.aux_back).setOnClickListener { back() }
         activity.findViewById<Button>(R.id.open_message_editor).setOnClickListener { openMessageEditor() }
+        activity.findViewById<View>(R.id.always_on_settings).visibility =
+            if (Build.VERSION.SDK_INT >= 24) View.VISIBLE else View.GONE
+        activity.findViewById<Button>(R.id.open_vpn_settings).setOnClickListener {
+            try {
+                activity.startActivity(Intent(Settings.ACTION_VPN_SETTINGS))
+            } catch (_: ActivityNotFoundException) {
+                Toast.makeText(activity, R.string.vpn_settings_fallback, Toast.LENGTH_LONG).show()
+            }
+        }
         activity.findViewById<Switch>(R.id.safe_search_switch).setOnClickListener { toggleSafeSearch() }
         activity.findViewById<Button>(R.id.safe_search_confirm).setOnClickListener { confirmSafeSearch() }
         activity.findViewById<Button>(R.id.safe_search_cancel).setOnClickListener {
@@ -140,6 +154,8 @@ class AuxScreens(
                 title.text = "Configurações"
                 primary.text = "Concluir"
                 primary.setOnClickListener { back() }
+                activity.findViewById<View>(R.id.vpn_lockdown_warning).visibility =
+                    if (BlockVpnService.lockdownActive) View.VISIBLE else View.GONE
                 renderSafeSearch()
             }
             Screen.MESSAGE -> {

@@ -34,31 +34,45 @@ class BlockVpnService : VpnService() {
     private var destroyed = false
     private var lastTunnelRecoveryMs: Long? = null
 
+    override fun onCreate() {
+        super.onCreate()
+        currentService = this
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val store = ProtectionStateStore(this)
-        if (intent == null) {
+        try {
+            val action = intent?.action
+            val appRequestedForeground = Build.VERSION.SDK_INT >= 26 &&
+                (action == ACTION_MANUAL_START || action == ACTION_RESTORE)
+            // Honor startForegroundService even if authorization changed since the caller checked it.
+            if (appRequestedForeground) startForeground(NOTIFICATION_ID, notification())
+
+            val origin = when {
+                action == ACTION_MANUAL_START -> VpnStartOrigin.MANUAL
+                intent == null || action == ACTION_RESTORE -> VpnStartOrigin.RESTORE
+                Build.VERSION.SDK_INT >= 29 && isAlwaysOn() -> VpnStartOrigin.SYSTEM_ALWAYS_ON
+                Build.VERSION.SDK_INT < 29 && action == SERVICE_INTERFACE -> VpnStartOrigin.SYSTEM_ALWAYS_ON
+                else -> VpnStartOrigin.RESTORE
+            }
+            val store = ProtectionStateStore(this)
             val snapshot = store.reconcileBoot()
-            if (store.wasVpnAuthorizationRevoked() ||
-                !ProtectionLifecyclePolicy.shouldRestoreAfterBoot(snapshot, System.currentTimeMillis())) {
-                stopSelf()
+            val shouldStart = ProtectionLifecyclePolicy.canStartVpn(
+                snapshot, System.currentTimeMillis(), origin, store.wasVpnAuthorizationRevoked(),
+            ) { prepare(this) == null }
+            if (!shouldStart) {
+                if (session != null || loadingBlocklist) return START_STICKY
+                stopSelf(startId)
                 return START_NOT_STICKY
             }
-        }
-        if (session != null && prepare(this) == null) {
-            isRunning = true
-            val snapshot = store.load()
-            if (snapshot.mode !in setOf(ProtectionMode.WAITING, ProtectionMode.READY_TO_DISABLE)) {
-                store.save(snapshot.copy(mode = ProtectionMode.PROTECTED, waitStartedElapsedMs = null, disableUntilEpochMs = null))
+            if (session != null) {
+                isRunning = true
+                if (snapshot.mode !in setOf(ProtectionMode.WAITING, ProtectionMode.READY_TO_DISABLE)) {
+                    store.save(snapshot.copy(mode = ProtectionMode.PROTECTED, waitStartedElapsedMs = null, disableUntilEpochMs = null))
+                }
+                return START_STICKY
             }
-            return START_STICKY
-        }
-        if (loadingBlocklist) return START_STICKY
-        closeSession()
-        try {
-            startForeground(NOTIFICATION_ID, notification())
-            check(prepare(this) == null) { "VPN authorization is missing." }
-            store.reconcileBoot()
-            check(store.load().message.isNotBlank()) { "Personal message is required." }
+            if (loadingBlocklist) return START_STICKY
+            if (!appRequestedForeground) startForeground(NOTIFICATION_ID, notification())
             loadingBlocklist = true
             isStarting = true
             val generation = ++loadGeneration
@@ -203,27 +217,29 @@ class BlockVpnService : VpnService() {
     override fun onRevoke() {
         mainHandler.post {
             if (destroyed) return@post
-            loadGeneration++
-            loadingBlocklist = false
-            isStarting = false
             Log.i(TAG, "Android revoked VPN authorization")
             val store = ProtectionStateStore(this)
             store.recordVpnAuthorizationRevoked()
             val snapshot = store.load()
             if (ProtectionLifecyclePolicy.shouldRestoreAfterBoot(snapshot, System.currentTimeMillis())) recordError()
-            closeSession()
+            stopFiltering()
             stopSelf()
         }
     }
 
     override fun onDestroy() {
         destroyed = true
+        if (currentService === this) currentService = null
+        stopFiltering()
+        if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE) else stopForeground(true)
+        super.onDestroy()
+    }
+
+    private fun stopFiltering() {
         loadGeneration++
         loadingBlocklist = false
         isStarting = false
         closeSession()
-        if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE) else stopForeground(true)
-        super.onDestroy()
     }
 
     private fun closeSession() {
@@ -259,26 +275,36 @@ class BlockVpnService : VpnService() {
     }
 
     companion object {
+        private var currentService: BlockVpnService? = null
+        val alwaysOnActive: Boolean
+            get() = Build.VERSION.SDK_INT >= 29 && currentService?.isAlwaysOn() == true
+        val lockdownActive: Boolean
+            get() = Build.VERSION.SDK_INT >= 29 && currentService?.isLockdownEnabled() == true
         @Volatile var isRunning: Boolean = false
             private set
         @Volatile var isStarting: Boolean = false
             private set
         private const val TAG = "BoadVpn"
+        private const val ACTION_MANUAL_START = "com.ba.protector.START_VPN"
+        private const val ACTION_RESTORE = "com.ba.protector.RESTORE_VPN"
         private const val TUNNEL_RETRY_INTERVAL_MS = 60_000L
         private const val DNS_ADDRESS = "10.111.0.2"
         private val DNS_IPV4 = byteArrayOf(10, 111, 0, 2)
         private const val NOTIFICATION_ID = 1
         private const val CHANNEL_ID = "protection"
 
-        /** Call after the Activity has completed the Android VPN consent flow. */
-        fun startProtection(context: Context) {
+        /** Call only with existing Android VPN authorization. */
+        fun startProtection(context: Context, automatic: Boolean = false) {
             check(prepare(context) == null) { "Complete Android VPN consent before starting protection." }
             val intent = Intent(context, BlockVpnService::class.java)
+                .setAction(if (automatic) ACTION_RESTORE else ACTION_MANUAL_START)
             if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(intent) else context.startService(intent)
         }
 
         /** Persist an authorized disabled state before stopping, so destruction does not report a failure. */
         fun stopProtection(context: Context) {
+            // Android can keep the service bound while its tunnel is open.
+            currentService?.stopFiltering()
             context.stopService(Intent(context, BlockVpnService::class.java))
         }
     }

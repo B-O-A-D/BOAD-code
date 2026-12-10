@@ -42,7 +42,7 @@ class MainActivity : Activity() {
             val snapshot = store.load()
             val remaining = controller.remainingWaitMs(SystemClock.elapsedRealtime())
             if (auxScreens.isMain && snapshot.mode == ProtectionMode.WAITING &&
-                remaining > 0L && BlockVpnService.isRunning) {
+                remaining > 0L && BlockVpnService.isRunning && !BlockVpnService.alwaysOnActive) {
                 findViewById<ReflectionTimerView>(R.id.countdown).apply {
                     timeText = ProtectionUiPolicy.countdown(remaining)
                     fraction = remaining.toFloat() / WAIT_DURATION_MS
@@ -138,12 +138,16 @@ class MainActivity : Activity() {
     private fun refresh() {
         var snapshot = store.reconcileBoot()
         if (!startPending && !consentPending && !BlockVpnService.isStarting && shouldRecoverAfterExit(snapshot)) {
-            startVpn()
+            startVpn(automatic = true)
             return
         }
+        val now = System.currentTimeMillis()
         if (!startPending && !consentPending && !BlockVpnService.isStarting &&
-            ProtectionLifecyclePolicy.shouldReactivate(snapshot, System.currentTimeMillis())) {
-            beginActivation()
+            ProtectionLifecyclePolicy.shouldReactivate(snapshot, now) && !vpnRunning() &&
+            ProtectionLifecyclePolicy.canStartVpn(
+                snapshot, now, VpnStartOrigin.RESTORE, store.wasVpnAuthorizationRevoked(),
+            ) { VpnService.prepare(this) == null }) {
+            startVpn(automatic = true)
             return
         }
         if (startPending) {
@@ -183,7 +187,8 @@ class MainActivity : Activity() {
 
     private fun render(snapshot: ProtectionSnapshot) {
         val starting = consentPending || startPending || BlockVpnService.isStarting
-        val mode = if (starting) snapshot.mode else ProtectionUiPolicy.visibleMode(snapshot.mode, vpnRunning())
+        val alwaysOn = BlockVpnService.alwaysOnActive
+        val mode = if (starting) snapshot.mode else ProtectionUiPolicy.visibleMode(snapshot.mode, vpnRunning(), alwaysOn)
         val ready = !starting && mode == ProtectionMode.READY_TO_DISABLE
         if (!ready) {
             messageAccepted = false
@@ -237,6 +242,7 @@ class MainActivity : Activity() {
         val primary = findViewById<Button>(R.id.primary_action)
         val secondary = findViewById<Button>(R.id.secondary_action)
         val hint = findViewById<TextView>(R.id.action_hint)
+        primary.visibility = View.VISIBLE
         primary.isEnabled = !starting && pendingPhoto == null
         secondary.isEnabled = !starting && pendingPhoto == null
         findViewById<ImageButton>(R.id.settings).isEnabled = pendingPhoto == null
@@ -258,11 +264,16 @@ class MainActivity : Activity() {
             }
             ProtectionMode.PROTECTED -> {
                 hint.visibility = View.VISIBLE
-                hint.text = "Para desativar, você terá uma pausa antes de decidir."
-                primary.setBackgroundResource(R.drawable.button_outline)
-                primary.setTextColor(0xff236a52.toInt())
-                primary.setText(R.string.request_disable)
-                primary.setOnClickListener { safeAction { requireRunning(); controller.request() } }
+                if (alwaysOn) {
+                    hint.setText(R.string.always_on_enabled)
+                    primary.visibility = View.GONE
+                } else {
+                    hint.text = "Para desativar, você terá uma pausa antes de decidir."
+                    primary.setBackgroundResource(R.drawable.button_outline)
+                    primary.setTextColor(0xff236a52.toInt())
+                    primary.setText(R.string.request_disable)
+                    primary.setOnClickListener { safeAction { requireRunning(); controller.request() } }
+                }
             }
             ProtectionMode.WAITING -> {
                 hint.visibility = View.VISIBLE
@@ -376,17 +387,17 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun startVpn() {
+    private fun startVpn(automatic: Boolean = false) {
         try {
             // Clear an old error while waiting; only the service may declare PROTECTED.
             val snapshot = store.load()
-            if (snapshot.mode == ProtectionMode.PROTECTION_ERROR) {
+            if (!automatic && snapshot.mode == ProtectionMode.PROTECTION_ERROR) {
                 store.save(snapshot.copy(mode = ProtectionMode.SETUP_REQUIRED))
             }
             startPending = true
             startElapsedMs = SystemClock.elapsedRealtime()
             render(store.load())
-            BlockVpnService.startProtection(this)
+            BlockVpnService.startProtection(this, automatic)
         } catch (_: Exception) { activationFailed() }
     }
 
@@ -399,6 +410,10 @@ class MainActivity : Activity() {
     }
 
     private fun confirmDisable() {
+        if (BlockVpnService.alwaysOnActive) {
+            refresh()
+            return
+        }
         clearError()
         val untilDate = selectedDateOption
         val date = selectedDateMs

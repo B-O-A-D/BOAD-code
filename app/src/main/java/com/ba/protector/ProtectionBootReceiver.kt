@@ -3,6 +3,8 @@ package com.ba.protector
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.net.VpnService
+import android.util.Log
 
 /** Restores protection after boot or an app update, when the saved choice requires it. */
 class ProtectionBootReceiver : BroadcastReceiver() {
@@ -11,14 +13,15 @@ class ProtectionBootReceiver : BroadcastReceiver() {
 
         val store = ProtectionStateStore(context)
         val snapshot = store.reconcileBoot()
-        if (store.wasVpnAuthorizationRevoked() ||
-            !ProtectionLifecyclePolicy.shouldRestoreAfterBoot(snapshot, System.currentTimeMillis()) ||
-            BlockVpnService.isRunning) return
-
+        if (BlockVpnService.isRunning) return
         try {
-            BlockVpnService.startProtection(context)
-        } catch (_: RuntimeException) {
-            store.save(snapshot.copy(mode = ProtectionMode.PROTECTION_ERROR))
+            val shouldStart = ProtectionLifecyclePolicy.canStartVpn(
+                snapshot, System.currentTimeMillis(), VpnStartOrigin.RESTORE,
+                store.wasVpnAuthorizationRevoked(),
+            ) { VpnService.prepare(context) == null }
+            if (shouldStart) BlockVpnService.startProtection(context, automatic = true)
+        } catch (failure: RuntimeException) {
+            Log.w("BoadVpn", "Unable to start VPN from boot receiver", failure)
         }
     }
 }

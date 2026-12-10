@@ -40,4 +40,10 @@
     <string name="date_required">Escolha uma data e hora no futuro.</string>
     <string name="state_changed">O estado mudou. Verifique a proteção e tente novamente.</string>
     <string name="date_not_selected">Nenhuma data selecionada.</string>
+    <string name="always_on_title">VPN sempre ativa</string>
+    <string name="always_on_enabled">A VPN sempre ativa está ligada nas configurações do Android.</string>
+    <string name="always_on_instructions">Ative a proteção aqui primeiro. Nas configurações de VPN do Android, toque na engrenagem do B.O.A.D e ligue “VPN sempre ativa”. Deixe “Bloquear conexões sem VPN” desligado para manter a internet disponível se o filtro cair.</string>
+    <string name="vpn_lockdown_warning">O Android está bloqueando conexões sem a VPN. Desligue esse bloqueio para evitar ficar sem internet se o filtro cair.</string>
+    <string name="open_vpn_settings">Abrir configurações de VPN</string>
+    <string name="vpn_settings_fallback">Abra as Configurações do Android e pesquise por VPN.</string>
 </resources>
