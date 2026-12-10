@@ -313,6 +313,10 @@
             android:layout_width="match_parent" android:layout_height="54dp"
             android:layout_marginTop="9dp" android:background="@drawable/button_outline"
             android:textColor="#236A52" android:visibility="gone" />
+        <TextView android:id="@+id/main_version_footer"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="14dp" android:gravity="center"
+            android:textColor="#8A9892" android:textSize="12sp" />
     </LinearLayout>
 </LinearLayout>
 <include android:id="@+id/aux_root" layout="@layout/aux_screen"

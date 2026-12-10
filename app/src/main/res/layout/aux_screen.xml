@@ -325,5 +325,9 @@
             android:layout_width="match_parent" android:layout_height="52dp"
             android:layout_marginTop="9dp" android:background="@android:color/transparent"
             android:textColor="#236A52" android:text="Cancelar" android:visibility="gone" />
+        <TextView android:id="@+id/aux_version_footer"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" android:gravity="center"
+            android:textColor="#8A9892" android:textSize="12sp" />
     </LinearLayout>
 </LinearLayout>
