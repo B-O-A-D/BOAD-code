@@ -233,13 +233,6 @@ class AuxScreens(
     }
 
     private fun renderSafeSearch() {
-        if (BuildConfig.NATIVE_VPN_PILOT) {
-            activity.findViewById<View>(R.id.safe_search_switch).isEnabled = false
-            activity.findViewById<Switch>(R.id.safe_search_switch).isChecked = true
-            activity.findViewById<TextView>(R.id.safe_search_setting_status).setText(R.string.native_vpn_safe_search)
-            activity.findViewById<View>(R.id.safe_search_pending).visibility = View.GONE
-            return
-        }
         val enabled = store.safeSearchEnabled()
         val remaining = store.safeSearchRemaining()
         activity.findViewById<Switch>(R.id.safe_search_switch).isChecked = enabled

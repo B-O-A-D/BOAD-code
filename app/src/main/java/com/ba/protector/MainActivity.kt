@@ -27,9 +27,6 @@ class MainActivity : Activity() {
     private lateinit var appealPhotosUi: AppealPhotosUi
     private lateinit var updates: AppUpdateUi
     private val appealPhotoStore by lazy { AppealPhotoStore(this) }
-    private val nativeVpn by lazy { NativeVpn(this) }
-    private var nativeUnhealthySince: Long? = null
-    private var nativeStopFailed = false
     private var appealPhotoProgress = AppealPhotoProgress()
     private var appealPhotoDialog: AppealPhotoDialog? = null
     private val handler = Handler(Looper.getMainLooper())
@@ -45,7 +42,7 @@ class MainActivity : Activity() {
             val snapshot = store.load()
             val remaining = controller.remainingWaitMs(SystemClock.elapsedRealtime())
             if (auxScreens.isMain && snapshot.mode == ProtectionMode.WAITING &&
-                remaining > 0L && !BuildConfig.NATIVE_VPN_PILOT && BlockVpnService.isRunning) {
+                remaining > 0L && BlockVpnService.isRunning) {
                 findViewById<ReflectionTimerView>(R.id.countdown).apply {
                     timeText = ProtectionUiPolicy.countdown(remaining)
                     fraction = remaining.toFloat() / WAIT_DURATION_MS
@@ -68,13 +65,6 @@ class MainActivity : Activity() {
         appealPhotoProgress = AppealPhotoProgress(savedInstanceState?.getInt("appeal_photos_viewed") ?: 0)
         selectedDateOption = savedInstanceState?.getBoolean("date_option") ?: false
         setContentView(R.layout.activity_main)
-        if (BuildConfig.NATIVE_VPN_PILOT) {
-            title = getString(R.string.native_vpn_title)
-            findViewById<TextView>(R.id.active_badge).setText(R.string.native_vpn_connected_badge)
-            findViewById<TextView>(R.id.active_title).setText(R.string.native_vpn_connected)
-            findViewById<TextView>(R.id.active_description).setText(R.string.native_vpn_filter_description)
-            findViewById<TextView>(R.id.active_filter_status).setText(R.string.native_vpn_safe_search)
-        }
         findViewById<EditText>(R.id.message_input).setText(store.load().message)
         auxScreens = AuxScreens(this, store, ::vpnRunning, { render(store.load()) },
             { message -> findViewById<EditText>(R.id.message_input).setText(message) },
@@ -84,7 +74,7 @@ class MainActivity : Activity() {
             }, savedInstanceState)
         appealPhotosUi = AppealPhotosUi(this)
         updates = AppUpdateUi(this, {
-            !BuildConfig.NATIVE_VPN_PILOT && auxScreens.isMain && !consentPending && !startPending && !BlockVpnService.isStarting &&
+            auxScreens.isMain && !consentPending && !startPending && !BlockVpnService.isStarting &&
                 store.load().mode !in setOf(ProtectionMode.WAITING, ProtectionMode.READY_TO_DISABLE)
         }, savedInstanceState)
         findViewById<View>(android.R.id.content).setOnApplyWindowInsetsListener { view, insets ->
@@ -143,23 +133,20 @@ class MainActivity : Activity() {
         if (!auxScreens.back()) super.onBackPressed()
     }
 
-    private fun vpnRunning(): Boolean = if (BuildConfig.NATIVE_VPN_PILOT) nativeVpn.network() == NativeNetwork.VALIDATED
-        else BlockVpnService.isRunning && VpnService.prepare(this) == null
+    private fun vpnRunning(): Boolean = BlockVpnService.isRunning && VpnService.prepare(this) == null
 
     private fun refresh() {
         var snapshot = store.reconcileBoot()
-        if (BuildConfig.NATIVE_VPN_PILOT) snapshot = refreshNativeVpn(snapshot)
         if (!startPending && !consentPending && !BlockVpnService.isStarting && shouldRecoverAfterExit(snapshot)) {
             startVpn()
             return
         }
-        if ((!BuildConfig.NATIVE_VPN_PILOT || store.hasNativeProfile()) &&
-            !startPending && !consentPending && !BlockVpnService.isStarting &&
+        if (!startPending && !consentPending && !BlockVpnService.isStarting &&
             ProtectionLifecyclePolicy.shouldReactivate(snapshot, System.currentTimeMillis())) {
-            if (BuildConfig.NATIVE_VPN_PILOT) startNativeVpn() else beginActivation()
+            beginActivation()
             return
         }
-        if (startPending && !BuildConfig.NATIVE_VPN_PILOT) {
+        if (startPending) {
             if (vpnRunning() && snapshot.mode in setOf(ProtectionMode.PROTECTED, ProtectionMode.WAITING,
                     ProtectionMode.READY_TO_DISABLE)) {
                 startPending = false
@@ -178,7 +165,6 @@ class MainActivity : Activity() {
     }
 
     private fun shouldRecoverAfterExit(snapshot: ProtectionSnapshot): Boolean {
-        if (BuildConfig.NATIVE_VPN_PILOT) return false
         if (previousExitChecked) return false
         previousExitChecked = true
         if (Build.VERSION.SDK_INT < 30 || vpnRunning() || store.wasVpnAuthorizationRevoked()) return false
@@ -223,9 +209,8 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.generic_panel).visibility = if (generic) View.VISIBLE else View.GONE
         appealPhotosUi.render(mode !in setOf(ProtectionMode.WAITING, ProtectionMode.READY_TO_DISABLE))
         findViewById<TextView>(R.id.safe_search_status).apply {
-            text = if (BuildConfig.NATIVE_VPN_PILOT) getString(R.string.native_vpn_safe_search)
-                else if (store.safeSearchEnabled()) "Ligado" else "Desligado"
-            setTextColor(if (BuildConfig.NATIVE_VPN_PILOT || store.safeSearchEnabled()) 0xff236a52.toInt() else 0xff9f5d16.toInt())
+            text = if (store.safeSearchEnabled()) "Ligado" else "Desligado"
+            setTextColor(if (store.safeSearchEnabled()) 0xff236a52.toInt() else 0xff9f5d16.toInt())
         }
         val countdown = findViewById<ReflectionTimerView>(R.id.countdown)
         val remaining = controller.remainingWaitMs(SystemClock.elapsedRealtime())
@@ -367,10 +352,6 @@ class MainActivity : Activity() {
             return
         }
         store.save(snapshot.copy(message = message))
-        if (BuildConfig.NATIVE_VPN_PILOT) {
-            beginNativeActivation()
-            return
-        }
         try {
             val consent = VpnService.prepare(this)
             if (consent != null) {
@@ -388,13 +369,6 @@ class MainActivity : Activity() {
         if (appealPhotosUi.onActivityResult(requestCode, resultCode, data)) return
         if (requestCode != VPN_REQUEST) return
         consentPending = false
-        if (BuildConfig.NATIVE_VPN_PILOT) {
-            if (resultCode == RESULT_OK) {
-                store.setNativeProfileReady(true)
-                startNativeVpn()
-            } else activationFailed(R.string.consent_denied)
-            return
-        }
         if (resultCode == RESULT_OK && VpnService.prepare(this) == null) {
             startVpn()
         } else {
@@ -416,111 +390,16 @@ class MainActivity : Activity() {
         } catch (_: Exception) { activationFailed() }
     }
 
-    private fun beginNativeActivation() {
-        if (!nativeVpn.supported) {
-            activationFailed(R.string.native_vpn_unsupported)
-        } else if (store.hasNativeProfile() && nativeVpn.state() != NativeState.FAILED) {
-            startNativeVpn()
-        } else {
-            nativeVpn.requestCredentials(this) { host, user, password ->
-                try {
-                    val consent = nativeVpn.provision(host, user, password)
-                    if (consent == null) {
-                        store.setNativeProfileReady(true)
-                        startNativeVpn()
-                    } else {
-                        consentPending = true
-                        render(store.load())
-                        startActivityForResult(consent, VPN_REQUEST)
-                    }
-                } catch (_: Exception) { activationFailed(R.string.native_vpn_failed) }
-            }
-        }
-    }
-
-    private fun startNativeVpn() {
-        if (nativeVpn.lockdownActive()) {
-            activationFailed(R.string.native_vpn_stop_in_settings)
-            return
-        }
-        try {
-            if (nativeVpn.state() !in setOf(NativeState.CONNECTING, NativeState.CONNECTED)) nativeVpn.start()
-            startPending = true
-            startElapsedMs = SystemClock.elapsedRealtime()
-            nativeUnhealthySince = null
-            nativeStopFailed = false
-            render(store.load())
-        } catch (_: Exception) {
-            store.setNativeProfileReady(false)
-            activationFailed(R.string.native_vpn_failed)
-        }
-    }
-
-    private fun refreshNativeVpn(snapshot: ProtectionSnapshot): ProtectionSnapshot {
-        val state = nativeVpn.state()
-        if (!store.hasNativeProfile() && state == NativeState.DISCONNECTED) return snapshot
-        val network = nativeVpn.network()
-        val online = state == NativeState.CONNECTED && network == NativeNetwork.VALIDATED
-        val elapsed = SystemClock.elapsedRealtime()
-        if (startPending) {
-            when (NativeVpnPolicy.activation(state, online, elapsed - startElapsedMs,
-                incompatibleRouting = network == NativeNetwork.INCOMPATIBLE)) {
-                NativeActivation.ACTIVE -> {
-                    startPending = false
-                    store.recordVpnEstablished()
-                    return if (snapshot.mode in setOf(ProtectionMode.WAITING, ProtectionMode.READY_TO_DISABLE)) snapshot
-                        else controller.reactivate()
-                }
-                NativeActivation.FAILED -> {
-                    stopUnhealthyNativeVpn()
-                    return store.load()
-                }
-                NativeActivation.WAIT -> return snapshot
-            }
-        }
-        // Reopening the app reads the platform session instead of starting a process-owned tunnel.
-        if (online && snapshot.message.isNotBlank() &&
-            snapshot.mode in setOf(ProtectionMode.SETUP_REQUIRED, ProtectionMode.PROTECTION_ERROR)) {
-            return controller.reactivate()
-        }
-        if (state == NativeState.CONNECTED && !online && !nativeStopFailed) {
-            val since = nativeUnhealthySince ?: elapsed.also { nativeUnhealthySince = it }
-            if (NativeVpnPolicy.activation(state, false, elapsed - since,
-                incompatibleRouting = network == NativeNetwork.INCOMPATIBLE) == NativeActivation.FAILED) {
-                stopUnhealthyNativeVpn()
-                return store.load()
-            }
-        } else nativeUnhealthySince = null
-        return snapshot
-    }
-
-    private fun stopUnhealthyNativeVpn() {
-        val locked = nativeVpn.lockdownActive()
-        val stopped = !locked && runCatching { nativeVpn.stop() }.isSuccess
-        nativeUnhealthySince = null
-        nativeStopFailed = !stopped
-        if (stopped) store.setNativeProfileReady(false)
-        activationFailed(if (stopped) R.string.native_vpn_failed else R.string.native_vpn_stop_in_settings)
-    }
-
     private fun activationFailed(error: Int = R.string.start_failed) {
         consentPending = false
         startPending = false
-        val snapshot = store.load()
-        if (!BuildConfig.NATIVE_VPN_PILOT || snapshot.mode !in setOf(ProtectionMode.WAITING,
-                ProtectionMode.READY_TO_DISABLE)) {
-            store.save(snapshot.copy(mode = ProtectionMode.PROTECTION_ERROR))
-        }
+        store.save(store.load().copy(mode = ProtectionMode.PROTECTION_ERROR))
         render(store.load())
         showError(error)
     }
 
     private fun confirmDisable() {
         clearError()
-        if (BuildConfig.NATIVE_VPN_PILOT && nativeVpn.alwaysOn()) {
-            showError(R.string.native_vpn_always_on)
-            return
-        }
         val untilDate = selectedDateOption
         val date = selectedDateMs
         if (untilDate && (date == null || date <= System.currentTimeMillis())) {
@@ -529,13 +408,9 @@ class MainActivity : Activity() {
         }
         safeAction {
             requireRunning()
-            if (BuildConfig.NATIVE_VPN_PILOT && runCatching { nativeVpn.stop() }.isFailure) {
-                showError(R.string.state_changed)
-                return@safeAction
-            }
             if (untilDate) controller.disableUntil(requireNotNull(date), System.currentTimeMillis())
             else controller.disableManually()
-            if (!BuildConfig.NATIVE_VPN_PILOT) BlockVpnService.stopProtection(this)
+            BlockVpnService.stopProtection(this)
         }
     }
 

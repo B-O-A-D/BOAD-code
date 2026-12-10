@@ -1,7 +1,0 @@
-[Unit]
-Description=Check B.O.A.D. DNS before allowing IKEv2 on the pilot gateway
-After=network-online.target
-
-[Service]
-Type=oneshot
-ExecStart=/usr/bin/python3 /opt/boad/dns_health.py strongswan.service
