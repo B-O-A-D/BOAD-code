@@ -8,6 +8,18 @@ O serviço captura somente DNS UDP/IPv4 enviado ao endereço DNS virtual `10.111
 
 DNS privado (DoT), DNS sobre HTTPS (DoH), DNS configurado dentro de navegadores, conexões por IP e DNS por TCP podem contornar ou não funcionar com este filtro mínimo. A VPN não intercepta HTTPS nem classifica páginas dentro de um domínio permitido. As demais conexões seguem pela rede normal; a VPN não é um túnel remoto.
 
-O serviço requer autorização VPN prévia do Android e exibe notificação persistente. Após reboot, o receptor `BOOT_COMPLETED` inicia a VPN se o estado salvo pede proteção; a opção de VPN sempre ativa do Android continua desligada.
+## VPN sempre ativa
+
+Ative a proteção no B.O.A.D e conceda a autorização de VPN do Android. Em **Configurações** no app, toque em **Abrir configurações de VPN**, abra a engrenagem do B.O.A.D e ligue **VPN sempre ativa**. Deixe **Bloquear conexões sem VPN** desligado para que Wi-Fi e dados móveis continuem disponíveis durante uma interrupção. Como a VPN local só encaminha consultas DNS, o bloqueio de conexões sem VPN também pode afetar tráfego comum com o filtro ativo.
+
+O Android pode iniciar o filtro usando a lista embutida sem abrir o app. O receptor `BOOT_COMPLETED` também pode restaurar a proteção se ela estiver autorizada e o estado salvo pedir a retomada. Uma pausa manual ou com prazo em curso continua valendo. No Android 10 ou superior, o app detecta a VPN sempre ativa e deixa a desconexão a cargo das configurações do sistema. No Android 7 a 9, confira o modo diretamente nas configurações do aparelho.
+
+O botão **Parar** do gerenciador de apps ativos pertence ao Android. O sistema pode encerrar o processo e o filtro fica inativo até a VPN voltar. Para verificar o comportamento no aparelho, comece com apenas dados móveis e alterne para Wi-Fi e de volta com a VPN ativa. Confirme que um domínio permitido abre e um domínio da lista é bloqueado. Pressione **Parar**, confira se a internet continua disponível e observe se a VPN e o bloqueio voltam sem abrir o B.O.A.D. Repita a verificação depois de reiniciar o aparelho. Com a opção de VPN sempre ativa desligada, teste também se a pausa pelo app realmente encerra o túnel.
+
+## Piloto com autorização de administrador
+
+O APK `adminPilot` instala **B.O.A.D. Piloto** como app separado. A opção de autorização aparece no Android 13 ou superior com suporte a apps administradores. Se a VPN do B.O.A.D. habitual estiver ativa, desligue o modo sempre ativo dela antes de conectar o piloto. No app piloto, abra **Configurações → Administrador do dispositivo**, toque em **Autorizar administrador** e confirme no Android. Depois ative o filtro local e marque **VPN sempre ativa** para o piloto, com **Bloquear conexões sem VPN** desligado.
+
+O Android de referência oculta **Parar** para administradores ativos no gerenciador de apps em segundo plano. No Galaxy, confira se o botão desaparece para o piloto e repita o teste de navegação em Wi-Fi e dados móveis. Para desinstalar o piloto, revogue primeiro a autorização em **Apps de administração do dispositivo** nas configurações do Android.
 
 Referência de implementação: https://developer.android.com/develop/connectivity/vpn

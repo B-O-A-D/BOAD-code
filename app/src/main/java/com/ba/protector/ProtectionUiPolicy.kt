@@ -3,9 +3,15 @@ package com.ba.protector
 import java.util.Locale
 
 object ProtectionUiPolicy {
-    fun visibleMode(mode: ProtectionMode, vpnRunning: Boolean): ProtectionMode =
-        if (!vpnRunning && mode in setOf(ProtectionMode.PROTECTED, ProtectionMode.WAITING,
-                ProtectionMode.READY_TO_DISABLE)) ProtectionMode.PROTECTION_ERROR else mode
+    fun visibleMode(mode: ProtectionMode, vpnRunning: Boolean, alwaysOn: Boolean = false): ProtectionMode =
+        when (mode) {
+            ProtectionMode.PROTECTED, ProtectionMode.WAITING, ProtectionMode.READY_TO_DISABLE -> when {
+                !vpnRunning -> ProtectionMode.PROTECTION_ERROR
+                alwaysOn -> ProtectionMode.PROTECTED
+                else -> mode
+            }
+            else -> mode
+        }
 
     fun countdown(remainingMs: Long): String {
         val milliseconds = remainingMs.coerceAtLeast(0L)

@@ -16,6 +16,7 @@
 
 # Custom host records are listed here.
 
+0.0.0.0 suprlivechat.tv
 
 # End of custom host records.
 # Title: hostsVN Adult VN
