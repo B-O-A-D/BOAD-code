@@ -29,6 +29,25 @@
                 <TextView style="@style/Boad.Title" android:layout_width="match_parent"
                     android:layout_height="wrap_content" android:layout_marginTop="16dp"
                     android:text="Do seu jeito." android:accessibilityHeading="true" />
+                <LinearLayout android:id="@+id/device_admin_settings"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="17dp" android:padding="18dp" android:orientation="vertical"
+                    android:background="@drawable/card_outline" android:visibility="gone">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:text="@string/device_admin_title" android:textColor="#1B332E"
+                        android:textSize="17sp" android:fontFamily="sans-medium" android:accessibilityHeading="true" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp" android:textSize="14sp" android:lineSpacingExtra="2dp"
+                        android:textColor="#60716B" android:text="@string/device_admin_instructions" />
+                    <TextView android:id="@+id/device_admin_status"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp" android:textSize="13sp" android:textColor="#236A52"
+                        android:accessibilityLiveRegion="polite" />
+                    <Button android:id="@+id/authorize_device_admin" style="@style/Boad.Action"
+                        android:layout_width="match_parent" android:layout_height="54dp"
+                        android:layout_marginTop="12dp" android:background="@drawable/button_outline"
+                        android:textColor="#236A52" android:text="@string/device_admin_authorize" />
+                </LinearLayout>
                 <LinearLayout android:id="@+id/always_on_settings"
                     android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:layout_marginTop="17dp" android:padding="18dp" android:orientation="vertical"
@@ -36,9 +55,10 @@
                     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
                         android:text="@string/always_on_title" android:textColor="#1B332E"
                         android:textSize="17sp" android:fontFamily="sans-medium" />
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    <TextView android:id="@+id/always_on_instructions"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
                         android:layout_marginTop="8dp" android:textSize="14sp" android:lineSpacingExtra="2dp"
-                        android:textColor="#60716B" android:text="@string/always_on_instructions" />
+                        android:textColor="#60716B" />
                     <TextView android:id="@+id/vpn_lockdown_warning"
                         android:layout_width="match_parent" android:layout_height="wrap_content"
                         android:layout_marginTop="8dp" android:textSize="13sp" android:textColor="#9B332A"
@@ -48,7 +68,8 @@
                         android:layout_marginTop="12dp" android:background="@drawable/button_outline"
                         android:textColor="#236A52" android:text="@string/open_vpn_settings" />
                 </LinearLayout>
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                <LinearLayout android:id="@+id/update_section_card"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:layout_marginTop="17dp" android:padding="18dp" android:orientation="vertical"
                     android:background="@drawable/card_outline">
                     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
