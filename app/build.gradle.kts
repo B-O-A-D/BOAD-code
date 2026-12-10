@@ -4,8 +4,10 @@ plugins {
 }
 
 android {
+    val nativeVpn = providers.gradleProperty("boadNativeVpn").orNull == "true"
     namespace = "com.ba.protector"
     compileSdk = 36
+    buildFeatures.buildConfig = true
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -14,11 +16,15 @@ android {
 
     defaultConfig {
         applicationId = "com.ba.protector"
-        minSdk = 23
+        minSdk = if (nativeVpn) 33 else 23
         targetSdk = 36
         versionCode = providers.gradleProperty("boadVersionCode").map { it.toInt() }.getOrElse(2)
         versionName = providers.gradleProperty("boadVersionName").getOrElse("0.0.2")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("boolean", "NATIVE_VPN_PILOT", nativeVpn.toString())
+        manifestPlaceholders["localVpnEnabled"] = (!nativeVpn).toString()
+        manifestPlaceholders["appLabel"] = if (nativeVpn) "@string/native_vpn_title" else "@string/app_name"
+        if (nativeVpn) applicationIdSuffix = ".native"
     }
 
     buildTypes {

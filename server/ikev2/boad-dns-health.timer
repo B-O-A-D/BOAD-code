@@ -1,0 +1,10 @@
+[Unit]
+Description=Check the B.O.A.D. pilot resolvers every five seconds
+
+[Timer]
+OnBootSec=5s
+OnUnitInactiveSec=5s
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

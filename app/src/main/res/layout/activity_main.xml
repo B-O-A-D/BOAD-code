@@ -42,7 +42,7 @@
 
             <LinearLayout android:id="@+id/active_panel" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:orientation="vertical">
-                <TextView style="@style/Boad.Badge" android:layout_width="wrap_content"
+                <TextView android:id="@+id/active_badge" style="@style/Boad.Badge" android:layout_width="wrap_content"
                     android:layout_height="36dp" android:text="•  PROTEÇÃO ATIVA" />
                 <FrameLayout android:layout_width="142dp" android:layout_height="142dp"
                     android:layout_gravity="center_horizontal" android:layout_marginTop="20dp"
@@ -51,10 +51,10 @@
                         android:layout_gravity="center" android:src="@drawable/shield_outline"
                         android:importantForAccessibility="no" />
                 </FrameLayout>
-                <TextView style="@style/Boad.Title" android:layout_width="match_parent"
+                <TextView android:id="@+id/active_title" style="@style/Boad.Title" android:layout_width="match_parent"
                     android:layout_height="wrap_content" android:layout_marginTop="18dp"
                     android:text="Sua proteção&#10;está ativa." android:accessibilityHeading="true" />
-                <TextView style="@style/Boad.Body" android:layout_width="match_parent"
+                <TextView android:id="@+id/active_description" style="@style/Boad.Body" android:layout_width="match_parent"
                     android:layout_height="wrap_content" android:layout_marginTop="14dp"
                     android:text="O filtro de sites adultos está ligado neste aparelho." />
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -68,7 +68,7 @@
                             android:layout_weight="1" android:layout_marginLeft="9dp"
                             android:text="Filtro de sites adultos" android:textSize="13sp"
                             android:textColor="#1B332E" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        <TextView android:id="@+id/active_filter_status" android:layout_width="wrap_content" android:layout_height="wrap_content"
                             android:text="Ativo" android:textSize="12sp" android:textColor="#236A52" />
                     </LinearLayout>
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"

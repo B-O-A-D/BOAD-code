@@ -63,6 +63,12 @@ class ProtectionStateStore(
 
     fun lastVpnEstablishedAtMs(): Long = preferences.getLong("vpn_established_at_ms", 0L)
 
+    fun hasNativeProfile(): Boolean = preferences.getBoolean("native_profile_ready", false)
+
+    fun setNativeProfileReady(ready: Boolean) {
+        preferences.edit().putBoolean("native_profile_ready", ready).apply()
+    }
+
     fun safeSearchEnabled(): Boolean = preferences.getBoolean("safe_search", true)
     fun enableSafeSearch() { preferences.edit().putBoolean("safe_search", true).remove("safe_wait").commit() }
     fun requestSafeSearchDisable(protectionRunning: Boolean = BlockVpnService.isRunning) {

@@ -1,0 +1,36 @@
+# Replace @VPN_HOST@ with the DNS name on the server certificate.
+connections {
+    boad {
+        version = 2
+        send_cert = always
+        fragmentation = yes
+        mobike = yes
+        pools = boad4, boad6
+        local {
+            auth = pubkey
+            certs = boad-server.pem
+            id = @VPN_HOST@
+        }
+        remote {
+            auth = eap-mschapv2
+            eap_id = %any
+        }
+        children {
+            dns {
+                local_ts = 10.111.0.2/32, fd42:7c0d:ba::2/128
+                remote_ts = dynamic
+            }
+        }
+    }
+}
+pools {
+    boad4 {
+        addrs = 10.111.42.0/24
+        dns = 10.111.0.2
+    }
+    boad6 {
+        addrs = fd42:7c0d:ba:42::/112
+        dns = fd42:7c0d:ba::2
+    }
+}
+# Add the per-device EAP users in a separate root-readable swanctl secrets file.
