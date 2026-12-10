@@ -1,9 +1,16 @@
 package com.ba.protector
 
+import java.io.File
 import org.junit.Assert.*
 import org.junit.Test
 
 class DomainBlocklistRepositoryTest {
+    @Test fun bundledListBlocksSuprLiveChatAndItsSubdomains() {
+        val repository = DomainBlocklistRepository(File("src/main/res/raw/adult_domains.txt").readText())
+        assertTrue(repository.shouldBlock("suprlivechat.tv"))
+        assertTrue(repository.shouldBlock("www.suprlivechat.tv"))
+    }
+
     @Test fun normalizesHostsFormatAndComments() {
         val repository = DomainBlocklistRepository("# fixture\n0.0.0.0 ADULT.EXAMPLE. # comment\n127.0.0.1 other.example\nadult.example\n")
         assertEquals(setOf("adult.example", "other.example"), repository.blockedDomains())
