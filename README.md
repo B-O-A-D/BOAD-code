@@ -1,57 +1,58 @@
 # B.O.A.D.
 
-O B.O.A.D. é um aplicativo Android para quem quer bloquear sites adultos no próprio celular e ter uma pausa antes de decidir desligar a proteção. Este é o primeiro MVP do projeto, marcado pela tag `0.0.1`.
+O B.O.A.D. é um app Android para quem quer bloquear sites adultos no próprio celular. Ele combina um filtro de domínios com uma pausa de 20 minutos antes da desativação. Na hora de decidir, o app mostra a mensagem e as fotos que você escolheu para lembrar por que ligou a proteção.
 
 ## Como funciona
 
-- **Filtro de sites.** Uma VPN local intercepta as consultas DNS que passam pelo filtro e bloqueia domínios e subdomínios presentes na lista embutida. O SafeSearch do Google vem ligado por padrão e pode ser ajustado nas configurações.
-- **Pausa para decidir.** Ao pedir a desativação, a proteção continua ativa durante 20 minutos. Depois da pausa, o app mostra as fotos escolhidas, se houver, uma por vez, e a mensagem escrita pelo usuário. É possível manter a proteção ou confirmar a desativação até reativá-la manualmente ou até uma data e hora. O app verifica o prazo ao abrir, enquanto estiver em primeiro plano e após a reinicialização do aparelho.
-- **Recuperação da proteção.** Uma perda temporária de rede pode interromper consultas DNS enquanto a VPN permanece conectada. O app tenta restaurar o filtro após reiniciar o aparelho, se a proteção estava ativa e a autorização do Android continua válida. Se o Android revogar a autorização, a restauração precisa ser feita pelo usuário.
+- **Filtro no aparelho.** O B.O.A.D. usa uma VPN local do Android para filtrar consultas DNS. Ele bloqueia domínios e subdomínios presentes na lista que acompanha o APK. O SafeSearch do Google vem ativado por padrão.
+- **Pausa antes de desligar.** Durante a espera, o filtro continua ativo. Ao final, você pode manter a proteção ou desligá-la até uma data escolhida ou até reativá-la manualmente.
+- **Retomada automática.** O app tenta religar o filtro após uma reinicialização ou atualização quando a proteção estava ativa e a autorização de VPN continua válida. Ele também respeita as pausas escolhidas por você.
 
-A mensagem e as até três fotos ficam no aparelho. O app encaminha as consultas DNS permitidas para o resolvedor da rede em uso. A cobertura é limitada à lista embutida e às consultas que passam pelo filtro, que trabalha com DNS UDP sobre IPv4. Navegadores e apps que usam DNS próprio ou criptografado podem ficar fora dessa cobertura. Veja a [origem da lista e os limites do filtro](docs/blocklist-source.md).
+A cobertura depende da lista embutida e das consultas DNS que chegam ao filtro. Apps com DNS próprio ou criptografado podem ficar fora dessa cobertura. [Origem da lista e limites do filtro](docs/blocklist-source.md)
 
-## Tecnologias
+## Privacidade
 
-- Kotlin 2.1.20 com as APIs nativas do Android, telas em XML e Android Views.
-- `VpnService` para o filtro DNS local e `SharedPreferences` para as preferências do app.
-- JDK 17, Gradle Wrapper 8.11.1 e Android Gradle Plugin 8.10.1.
-- Android SDK 36 para compilar. O app requer Android 6.0 ou superior (API 23).
+**O filtro roda no seu telefone e dispensa um servidor de VPN do B.O.A.D.** A mensagem, as até três fotos escolhidas e as preferências ficam no armazenamento do app. Você usa a proteção sem cadastro e sem enviar seu histórico de navegação ao B.O.A.D.
 
-## Compilar e instalar o MVP
+As consultas DNS permitidas são encaminhadas ao resolvedor da conexão Wi-Fi ou móvel, que recebe os domínios consultados. As demais conexões seguem pela rede normal do aparelho. Para procurar novas versões e baixar o APK, o app consulta o GitHub. A instalação é confirmada por você no Android.
 
-Tenha Git, JDK 17, a plataforma Android SDK 36 e as ferramentas do SDK instalados. Configure `JAVA_HOME` para o JDK 17 e `ANDROID_HOME` para a pasta do SDK. Coloque o `adb` (da pasta `platform-tools` do SDK) no `PATH`.
+## Instalar no Android
 
-O Gradle pode localizar o SDK pelo `ANDROID_HOME`. Se precisar indicar o caminho pelo projeto, crie um arquivo local `local.properties` com `sdk.dir`. No Windows, use barras normais e escape o separador da unidade, por exemplo `sdk.dir=C\:/Android/Sdk`.
+1. Baixe o APK da versão estável mais recente. O app requer Android 6.0 ou superior. [Releases do B.O.A.D.](https://github.com/B-O-A-D/BOAD-code/releases/latest)
+2. Abra o APK e confirme a instalação. Se o Android solicitar, permita a instalação pela origem que abriu o arquivo.
+3. Abra o B.O.A.D., escreva sua mensagem, selecione fotos se quiser e ative a proteção. Confirme o pedido de VPN do Android.
 
-Na raiz do checkout, execute no PowerShell:
+Para atualizar pelo app, abra a engrenagem e toque em **Buscar atualização**. A versão instalada aparece no rodapé da tela inicial.
 
-```powershell
-.\gradlew.bat testDebugUnitTest assemblePilot
+## Para desenvolvedores
+
+Forks são bem-vindos. Use **Fork** no GitHub para criar sua cópia, estudar o código ou desenvolver mudanças em uma branch própria. O app usa Kotlin, Android Views em XML e o `VpnService` nativo.
+
+Clone a sua cópia e entre na pasta do projeto.
+
+```text
+git clone https://github.com/SEU-USUARIO/BOAD-code.git
+cd BOAD-code
 ```
 
-No Linux ou macOS, use `bash ./gradlew testDebugUnitTest assemblePilot` para compilar e rodar os testes.
+Tenha Git, JDK 17, Android SDK 36 e `platform-tools`. Configure `JAVA_HOME` e `ANDROID_HOME` e deixe o `adb` no `PATH`. Se precisar informar o SDK pelo projeto, defina `sdk.dir` em um `local.properties` local.
 
-O APK piloto fica em `app/build/outputs/apk/pilot/app-pilot.apk`. Ele é assinado com a chave de teste. Para instalar por cima de uma cópia existente, use um APK com a mesma assinatura.
-
-Com um emulador iniciado ou um celular com a depuração ativada e autorizado pelo `adb`, execute a partir da raiz do projeto:
+Na raiz do checkout, compile e rode os testes unitários. No Windows, use o comando abaixo.
 
 ```powershell
+.\gradlew.bat test assembleDebug
+```
+
+No Linux ou macOS, execute `bash ./gradlew test assembleDebug`. Com um emulador iniciado ou um aparelho de teste autorizado no `adb`, instale e abra o app com os comandos abaixo.
+
+```text
 adb devices
-adb install -r app/build/outputs/apk/pilot/app-pilot.apk
+adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell am start -n com.ba.protector/.MainActivity
 ```
 
-Se houver mais de um dispositivo, use `adb -s SERIAL` nos comandos de instalação e abertura, substituindo `SERIAL` pelo identificador exibido em `adb devices`.
+Se houver mais de um dispositivo conectado, escolha o alvo com `adb -s SERIAL`. Para atualizar uma instalação existente, os dois APKs precisam usar a mesma assinatura. Use um emulador para testar o APK de depuração se você já usa a versão oficial no celular.
 
-## Roteiro rápido de teste
+Veja também o [roteiro de testes](docs/testes-mvp.md), o [teste de retomada da VPN após atualização](tests/android/Test-VpnAfterUpdate.ps1) e o [guia de assinatura e publicação](docs/atualizacoes.md).
 
-1. Abra o app, escreva uma mensagem de teste, selecione até três fotos e ative a proteção. Confirme o pedido de VPN do Android.
-2. Com a proteção ativa, desligue Wi-Fi e dados móveis, tente abrir `example.com` e religue a conexão. Confira se o site abre e se a proteção continua ativa.
-3. Peça a desativação. Confira o cronômetro de 20 minutos e confirme que é possível cancelar o pedido. Para testar o fluxo completo, espere até o fim, passe pelas fotos, amplie uma delas e leia a mensagem. Confira que o filtro permanece ativo até a confirmação final.
-4. Reative a proteção, reinicie o aparelho e, após desbloqueá-lo, confira se a VPN voltou. Para testar a revogação, desconecte a VPN nas configurações do Android, volte ao app e use **Restaurar proteção**.
-
-A validação no emulador e os casos para repetir no aparelho estão em [Testes do MVP](docs/testes-mvp.md). Use um emulador descartável para os testes instrumentados, pois a reinstalação feita pelo Gradle pode remover os dados locais do app.
-
-## Distribuir atualizações
-
-O [guia de atualizações](docs/atualizacoes.md) explica como assinar e publicar os APKs para que o app ofereça uma nova versão ao usuário.
+João 8:36
