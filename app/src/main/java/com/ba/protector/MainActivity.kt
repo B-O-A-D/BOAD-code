@@ -67,7 +67,6 @@ class MainActivity : Activity() {
         setContentView(R.layout.activity_main)
         val versionLabel = AppVersionLabel.text(BuildConfig.VERSION_NAME)
         findViewById<TextView>(R.id.main_version_footer).text = versionLabel
-        findViewById<TextView>(R.id.aux_version_footer).text = versionLabel
         findViewById<EditText>(R.id.message_input).setText(store.load().message)
         auxScreens = AuxScreens(this, store, ::vpnRunning, { render(store.load()) },
             { message -> findViewById<EditText>(R.id.message_input).setText(message) },
