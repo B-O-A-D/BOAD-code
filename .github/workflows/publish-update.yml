@@ -87,7 +87,23 @@ jobs:
           VERSION_NAME: ${{ steps.version.outputs.name }}
           VERSION_CODE: ${{ steps.version.outputs.code }}
         run: |
+          # Use the Google Cloud mirror to avoid Maven Central rate limits on shared runners.
+          init_script="$RUNNER_TEMP/boad-maven-central.gradle"
+          cat > "$init_script" <<'GRADLE'
+          import org.gradle.api.artifacts.repositories.MavenArtifactRepository
+
+          gradle.beforeSettings { settings ->
+              [settings.pluginManagement.repositories, settings.dependencyResolutionManagement.repositories].each { repositories ->
+                  repositories.withType(MavenArtifactRepository).configureEach { repository ->
+                      if (repository.url?.host == 'repo.maven.apache.org') {
+                          repository.url = URI.create('https://maven-central.storage-download.googleapis.com/maven2/')
+                      }
+                  }
+              }
+          }
+          GRADLE
           bash ./gradlew clean test assembleRelease --no-daemon \
+            --init-script "$init_script" \
             -PboadVersionName="$VERSION_NAME" -PboadVersionCode="$VERSION_CODE"
 
       - name: Assinar e verificar o APK
