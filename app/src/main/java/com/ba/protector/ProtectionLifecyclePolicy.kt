@@ -1,8 +1,20 @@
 package com.ba.protector
 
+import android.app.ApplicationExitInfo
+
 enum class VpnStartOrigin { MANUAL, RESTORE, SYSTEM_ALWAYS_ON }
 
 object ProtectionLifecyclePolicy {
+    fun shouldRecoverFromProcessExit(reason: Int): Boolean = when (reason) {
+        ApplicationExitInfo.REASON_LOW_MEMORY,
+        ApplicationExitInfo.REASON_CRASH,
+        ApplicationExitInfo.REASON_CRASH_NATIVE,
+        ApplicationExitInfo.REASON_ANR,
+        ApplicationExitInfo.REASON_SIGNALED,
+        ApplicationExitInfo.REASON_PACKAGE_UPDATED -> true
+        else -> false
+    }
+
     fun canStartVpn(
         snapshot: ProtectionSnapshot,
         nowEpochMs: Long,

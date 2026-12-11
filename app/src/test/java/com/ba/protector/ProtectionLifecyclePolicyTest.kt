@@ -1,10 +1,17 @@
 package com.ba.protector
 
+import android.app.ApplicationExitInfo
 import org.junit.Assert.*
 import org.junit.Test
 
 class ProtectionLifecyclePolicyTest {
     private fun snapshot(mode: ProtectionMode) = ProtectionSnapshot(mode, "Minha mensagem", 100L, 2_000L)
+
+    @Test fun openingAppCanRecoverFromAnUpdateButNotAUserStop() {
+        assertTrue(ProtectionLifecyclePolicy.shouldRecoverFromProcessExit(ApplicationExitInfo.REASON_PACKAGE_UPDATED))
+        assertFalse(ProtectionLifecyclePolicy.shouldRecoverFromProcessExit(ApplicationExitInfo.REASON_USER_REQUESTED))
+        assertFalse(ProtectionLifecyclePolicy.shouldRecoverFromProcessExit(ApplicationExitInfo.REASON_USER_STOPPED))
+    }
 
     @Test fun expiredDateRequestsActivationAtExactDeadline() {
         assertTrue(ProtectionLifecyclePolicy.shouldReactivate(snapshot(ProtectionMode.DISABLED_UNTIL), 2_000L))

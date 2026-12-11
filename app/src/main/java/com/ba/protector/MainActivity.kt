@@ -2,7 +2,6 @@ package com.ba.protector
 
 import android.app.Activity
 import android.app.ActivityManager
-import android.app.ApplicationExitInfo
 import android.content.Intent
 import android.net.VpnService
 import android.os.Build
@@ -186,9 +185,7 @@ class MainActivity : Activity() {
             getSystemService(ActivityManager::class.java).getHistoricalProcessExitReasons(packageName, 0, 1).firstOrNull()
         }.getOrNull() ?: return false
         if (previousExit.timestamp < establishedAt) return false
-        return previousExit.reason in setOf(ApplicationExitInfo.REASON_LOW_MEMORY,
-            ApplicationExitInfo.REASON_CRASH, ApplicationExitInfo.REASON_CRASH_NATIVE,
-            ApplicationExitInfo.REASON_ANR, ApplicationExitInfo.REASON_SIGNALED)
+        return ProtectionLifecyclePolicy.shouldRecoverFromProcessExit(previousExit.reason)
     }
 
     private fun render(snapshot: ProtectionSnapshot) {
