@@ -1,2 +1,0 @@
-11-17 00:26:47.694  8671  8691 I TestRunner: started: blankMessageDoesNotReplaceSavedMessage(com.ba.protector.ProtectionStateStoreTest)
-11-17 00:26:47.703  8671  8691 I TestRunner: finished: blankMessageDoesNotReplaceSavedMessage(com.ba.protector.ProtectionStateStoreTest)

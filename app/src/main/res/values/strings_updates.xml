@@ -2,7 +2,6 @@
     <string name="settings_description">Configurações</string>
     <string name="settings_update_description">Configurações. Atualização disponível.</string>
     <string name="update_section">Atualização do app</string>
-    <string name="update_installed">Versão instalada: %1$s</string>
     <string name="update_available">Versão %1$s disponível.</string>
     <string name="update_none">Nenhuma atualização disponível.</string>
     <string name="update_check">Buscar atualização</string>

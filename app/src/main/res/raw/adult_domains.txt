@@ -16,7 +16,119 @@
 
 # Custom host records are listed here.
 
+# SuperLive hosts verified from their public pages and related domains:
+# https://builtwith.com/relationships/superlivechat.tv
+# https://builtwith.com/relationships/tag/CRN-12411037
+0.0.0.0 download-app.me
+0.0.0.0 livespr.com
+0.0.0.0 minoliveapp.co
+0.0.0.0 mlsafy.com
+0.0.0.0 nivoliveapp.com
+0.0.0.0 ohliveapp.co
+0.0.0.0 splapp.co
+0.0.0.0 splve.com
+0.0.0.0 sprliv.com
+0.0.0.0 sprlive.co
+0.0.0.0 sprlive.tv
+0.0.0.0 sprlve.com
+0.0.0.0 streamlabapp.co
+0.0.0.0 superlive.chat
+0.0.0.0 superlive.co
+0.0.0.0 superlive.firebaseapp.com
+0.0.0.0 superlive.web.app
+0.0.0.0 superlive14.com
+0.0.0.0 superlive21.com
+0.0.0.0 superlive24.com
+0.0.0.0 superlive32.com
+0.0.0.0 superlive37.com
+0.0.0.0 superlive41.com
+0.0.0.0 superlive48.com
+0.0.0.0 superlive51.com
+0.0.0.0 superlive57.com
+0.0.0.0 superlive58.com
+0.0.0.0 superlive63.com
+0.0.0.0 superlive65.com
+0.0.0.0 superlive68.com
+0.0.0.0 superlive71.com
+0.0.0.0 superlive73.com
+0.0.0.0 superlive78.com
+0.0.0.0 superlive83.com
+0.0.0.0 superlive85.com
+0.0.0.0 superlive87.com
+0.0.0.0 superlive91.com
+0.0.0.0 superlive99.com
+0.0.0.0 superlivechat.tv
+0.0.0.0 superlivellc.com
+0.0.0.0 superliverussia.tv
+0.0.0.0 superlivestream.chat
+0.0.0.0 superlivestreaming.com
+0.0.0.0 superlivetv.com
 0.0.0.0 suprlivechat.tv
+
+# Additional SuperLive aliases and similar video chat services.
+# https://builtwith.com/relationships/superlivechat.tv
+# https://superlive.cam/policies/community-guidelines
+0.0.0.0 cherry-live.chat
+0.0.0.0 cherrylive.chat
+0.0.0.0 cherryliveapp.com
+0.0.0.0 fans-live.chat
+0.0.0.0 fanslive.chat
+0.0.0.0 liza-live.com
+0.0.0.0 lizalive.chat
+0.0.0.0 lizalive.com
+0.0.0.0 lizalive.tv
+0.0.0.0 nunolive.chat
+0.0.0.0 superlive.cam
+0.0.0.0 vinolive.chat
+0.0.0.0 viva-live.chat
+0.0.0.0 vivalive.chat
+0.0.0.0 zinoliveapp.co
+
+# Adult domains listed in the ANPD monitoring announcement.
+# https://www.gov.br/anpd/pt-br/assuntos/noticias/anpd-monitoramento-sites-com-conteudo-pornografico-eca-digital
+0.0.0.0 hiper.cool
+0.0.0.0 privacy.com.br
+
+# Reviewed additions from StevenBlack porn-only (2026-12-09).
+# https://github.com/StevenBlack/hosts/blob/cf322a4e027c4267fc9e1e1c88c0bb8d6bc45ef3/alternates/porn-only/hosts
+0.0.0.0 chichgaixinh.vip
+0.0.0.0 getphimsexhay.com
+0.0.0.0 heoav.com
+0.0.0.0 heoxvn.blog
+0.0.0.0 javhdz.page
+0.0.0.0 javmup.xin
+0.0.0.0 javsubs.pro
+0.0.0.0 javvip.blog
+0.0.0.0 kkphimheo.bond
+0.0.0.0 krx18.me
+0.0.0.0 lenlutxx.blog
+0.0.0.0 moclon.pro
+0.0.0.0 nsfw.com
+0.0.0.0 phetnhau.com
+0.0.0.0 phimheo.bar
+0.0.0.0 phimjavsex.blog
+0.0.0.0 phimmy.blog
+0.0.0.0 phimsex123.com
+0.0.0.0 phimsexthailan.vip
+0.0.0.0 phimsexvietcd.com
+0.0.0.0 phimtrung.blog
+0.0.0.0 photodromm.com
+0.0.0.0 sexdamvn.com
+0.0.0.0 sexsubvn.blog
+0.0.0.0 sexvietdam.blog
+0.0.0.0 sexxhay.vip
+0.0.0.0 tit3x.com
+0.0.0.0 truyen69.com
+0.0.0.0 tvlenlutxx.com
+0.0.0.0 vietjav.co.uk
+0.0.0.0 vlxvn.bond
+0.0.0.0 vlxvn.com
+0.0.0.0 vlxvn.fans
+0.0.0.0 vlxvn.skin
+0.0.0.0 vlxvn.xin
+0.0.0.0 xnhau.meme
+0.0.0.0 xnhau.pub
+0.0.0.0 xphim.co.uk
 
 # End of custom host records.
 # Title: hostsVN Adult VN

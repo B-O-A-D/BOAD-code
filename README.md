@@ -21,14 +21,9 @@ A mensagem e as até três fotos ficam no aparelho. O app encaminha as consultas
 
 Tenha Git, JDK 17, a plataforma Android SDK 36 e as ferramentas do SDK instalados. Configure `JAVA_HOME` para o JDK 17 e `ANDROID_HOME` para a pasta do SDK. Coloque o `adb` (da pasta `platform-tools` do SDK) no `PATH`.
 
-No PowerShell, clone a versão do MVP:
+O Gradle pode localizar o SDK pelo `ANDROID_HOME`. Se precisar indicar o caminho pelo projeto, crie um arquivo local `local.properties` com `sdk.dir`. No Windows, use barras normais e escape o separador da unidade, por exemplo `sdk.dir=C\:/Android/Sdk`.
 
-```powershell
-git clone --branch 0.0.1 https://github.com/JoseFabioGuimaraes/B.O.A.D.git
-cd B.O.A.D
-```
-
-Se o `sdk.dir` em `local.properties` apontar para outra máquina, ajuste-o para o SDK local. No Windows, você pode usar barras normais, como em `sdk.dir=C:/Android/Sdk`. Em seguida, execute:
+Na raiz do checkout, execute no PowerShell:
 
 ```powershell
 .\gradlew.bat testDebugUnitTest assemblePilot

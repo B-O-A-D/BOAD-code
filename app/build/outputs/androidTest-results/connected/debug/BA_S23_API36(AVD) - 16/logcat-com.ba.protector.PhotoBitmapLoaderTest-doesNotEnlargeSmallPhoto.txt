@@ -1,3 +1,0 @@
-11-17 00:26:47.496  8671  8691 I TestRunner: started: doesNotEnlargeSmallPhoto(com.ba.protector.PhotoBitmapLoaderTest)
-11-17 00:26:47.524  8671  8691 W HWUI    : Image decoding logging dropped!
-11-17 00:26:47.525  8671  8691 I TestRunner: finished: doesNotEnlargeSmallPhoto(com.ba.protector.PhotoBitmapLoaderTest)
