@@ -8,7 +8,7 @@ O B.O.A.D. é um app Android para quem quer bloquear sites adultos no próprio c
 - **Pausa antes de desligar.** Durante a espera, o filtro continua ativo. Ao final, você pode manter a proteção ou desligá-la até uma data escolhida ou até reativá-la manualmente.
 - **Retomada automática.** O app tenta religar o filtro após uma reinicialização ou atualização quando a proteção estava ativa e a autorização de VPN continua válida. Ele também respeita as pausas escolhidas por você.
 
-A cobertura depende da lista embutida e das consultas DNS que chegam ao filtro. Apps com DNS próprio ou criptografado podem ficar fora dessa cobertura. [Origem da lista e limites do filtro](docs/blocklist-source.md)
+A cobertura depende da lista embutida e das consultas DNS que chegam ao filtro. Apps com DNS próprio ou criptografado podem ficar fora dessa cobertura. [Licença da lista StevenBlack/hosts](app/src/main/assets/licenses/stevenblack.txt)
 
 ## Privacidade
 
@@ -53,6 +53,6 @@ adb shell am start -n com.ba.protector/.MainActivity
 
 Se houver mais de um dispositivo conectado, escolha o alvo com `adb -s SERIAL`. Para atualizar uma instalação existente, os dois APKs precisam usar a mesma assinatura. Use um emulador para testar o APK de depuração se você já usa a versão oficial no celular.
 
-Veja também o [roteiro de testes](docs/testes-mvp.md), o [teste de retomada da VPN após atualização](tests/android/Test-VpnAfterUpdate.ps1) e o [guia de assinatura e publicação](docs/atualizacoes.md).
+O [teste de retomada da VPN após atualização](tests/android/Test-VpnAfterUpdate.ps1) verifica a reconexão em segundo plano e a navegação durante a instalação.
 
 João 8:36

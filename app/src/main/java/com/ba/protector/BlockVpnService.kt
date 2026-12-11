@@ -20,7 +20,7 @@ import android.util.Log
 import java.io.FileInputStream
 import java.io.IOException
 
-/** DNS-only local VPN. See docs/blocklist-source.md for coverage and bypass limitations. */
+/** Local VPN that filters DNS over UDP/IPv4. */
 class BlockVpnService : VpnService() {
     private class Session(val tunnel: ParcelFileDescriptor, val resolver: DnsNetworkResolver) {
         lateinit var queries: DnsQueryDispatcher
