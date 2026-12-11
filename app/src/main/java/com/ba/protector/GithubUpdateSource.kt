@@ -87,8 +87,8 @@ internal class GithubUpdateSource {
         }
     }
 
-    private companion object {
-        const val REPOSITORY = "JoseFabioGuimaraes/B.O.A.D-downloads"
-        val downloadHosts = setOf("github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com")
+    companion object {
+        const val REPOSITORY = "B-O-A-D/BOAD-code"
+        private val downloadHosts = setOf("github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com")
     }
 }
