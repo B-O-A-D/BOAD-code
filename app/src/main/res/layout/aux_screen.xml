@@ -75,9 +75,6 @@
                     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
                         android:text="@string/update_section" android:textColor="#1B332E"
                         android:textSize="17sp" android:fontFamily="sans-medium" />
-                    <TextView android:id="@+id/update_installed" android:layout_width="match_parent"
-                        android:layout_height="wrap_content" android:layout_marginTop="8dp"
-                        android:textSize="14sp" android:textColor="#60716B" />
                     <TextView android:id="@+id/update_status" android:layout_width="match_parent"
                         android:layout_height="wrap_content" android:layout_marginTop="5dp"
                         android:textSize="14sp" android:textColor="#236A52" android:accessibilityLiveRegion="polite" />

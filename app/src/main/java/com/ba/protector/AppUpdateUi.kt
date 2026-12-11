@@ -169,8 +169,6 @@ internal class AppUpdateUi(
         activity.findViewById<View>(R.id.settings).contentDescription = activity.getString(
             if (release == null) R.string.settings_description else R.string.settings_update_description
         )
-        activity.findViewById<TextView>(R.id.update_installed).text =
-            activity.getString(R.string.update_installed, installer.installedVersionName)
         activity.findViewById<TextView>(R.id.update_status).text = when {
             downloading -> activity.getString(R.string.update_downloading)
             checking -> activity.getString(R.string.update_checking)

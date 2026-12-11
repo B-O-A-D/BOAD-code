@@ -65,6 +65,8 @@ class MainActivity : Activity() {
         appealPhotoProgress = AppealPhotoProgress(savedInstanceState?.getInt("appeal_photos_viewed") ?: 0)
         selectedDateOption = savedInstanceState?.getBoolean("date_option") ?: false
         setContentView(R.layout.activity_main)
+        val versionLabel = AppVersionLabel.text(BuildConfig.VERSION_NAME)
+        findViewById<TextView>(R.id.main_version_footer).text = versionLabel
         findViewById<EditText>(R.id.message_input).setText(store.load().message)
         auxScreens = AuxScreens(this, store, ::vpnRunning, { render(store.load()) },
             { message -> findViewById<EditText>(R.id.message_input).setText(message) },
