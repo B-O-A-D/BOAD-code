@@ -6,12 +6,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.w3c.dom.Element
 
-class PilotDeviceAdminTest {
-    @Test fun onlyAdminPilotManifestDeclaresDeviceAdministrator() {
-        assertEquals(emptyList<Element>(), adminReceivers("src/main/AndroidManifest.xml"))
-
-        val receiver = adminReceivers("src/adminPilot/AndroidManifest.xml").single()
+class DeviceAdminManifestTest {
+    @Test fun sharedManifestDeclaresDeviceAdministratorForStandardApp() {
+        val receivers = adminReceivers("src/main/AndroidManifest.xml")
+        assertEquals(1, receivers.size)
+        val receiver = receivers.single()
         assertEquals("com.ba.protector.PilotDeviceAdminReceiver", receiver.getAttributeNS(android, "name"))
+        assertEquals("true", receiver.getAttributeNS(android, "exported"))
         val action = receiver.getElementsByTagName("action").item(0) as Element
         assertEquals("android.app.action.DEVICE_ADMIN_ENABLED", action.getAttributeNS(android, "name"))
         val metadata = receiver.getElementsByTagName("meta-data").item(0) as Element
@@ -20,7 +21,7 @@ class PilotDeviceAdminTest {
     }
 
     @Test fun administratorDeclaresNoDeviceManagementPolicies() {
-        val admin = readXml("src/adminPilot/res/xml/pilot_device_admin.xml")
+        val admin = readXml("src/main/res/xml/pilot_device_admin.xml")
         assertEquals("device-admin", admin.tagName)
         val policies = admin.getElementsByTagName("uses-policies").item(0) as Element
         assertEquals(0, (0 until policies.childNodes.length).count { policies.childNodes.item(it) is Element })

@@ -63,10 +63,6 @@
                         android:layout_width="match_parent" android:layout_height="wrap_content"
                         android:layout_marginTop="8dp" android:textSize="13sp" android:textColor="#9B332A"
                         android:text="@string/vpn_lockdown_warning" android:visibility="gone" />
-                    <Button android:id="@+id/open_vpn_settings" style="@style/Boad.Action"
-                        android:layout_width="match_parent" android:layout_height="54dp"
-                        android:layout_marginTop="12dp" android:background="@drawable/button_outline"
-                        android:textColor="#236A52" android:text="@string/open_vpn_settings" />
                 </LinearLayout>
                 <LinearLayout android:id="@+id/update_section_card"
                     android:layout_width="match_parent" android:layout_height="wrap_content"
