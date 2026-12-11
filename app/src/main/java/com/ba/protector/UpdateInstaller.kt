@@ -21,7 +21,6 @@ internal class UpdateInstaller(private val context: Context) {
     private val installed = context.packageManager.getPackageInfo(context.packageName, signatureFlag)
     @Suppress("DEPRECATION")
     val installedVersionCode: Int get() = installed.versionCode
-    val installedVersionName: String get() = installed.versionName ?: installedVersionCode.toString()
 
     fun canInstall() = Build.VERSION.SDK_INT < 26 || context.packageManager.canRequestPackageInstalls()
 

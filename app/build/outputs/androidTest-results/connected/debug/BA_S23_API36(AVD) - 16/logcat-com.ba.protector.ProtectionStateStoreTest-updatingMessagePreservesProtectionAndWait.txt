@@ -1,2 +1,0 @@
-11-17 00:26:47.716  8671  8691 I TestRunner: started: updatingMessagePreservesProtectionAndWait(com.ba.protector.ProtectionStateStoreTest)
-11-17 00:26:47.785  8671  8691 I TestRunner: finished: updatingMessagePreservesProtectionAndWait(com.ba.protector.ProtectionStateStoreTest)

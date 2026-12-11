@@ -1,3 +1,0 @@
-11-17 00:26:47.649  8671  8691 I TestRunner: started: testSaveAndRestorePreservesMessageModeAndTimestamps(com.ba.protector.ProtectionStateStoreTest)
-11-17 00:26:47.676  8671  8691 E ashmem  : Pinning is deprecated since Android Q. Please use trim or other methods.
-11-17 00:26:47.688  8671  8691 I TestRunner: finished: testSaveAndRestorePreservesMessageModeAndTimestamps(com.ba.protector.ProtectionStateStoreTest)
