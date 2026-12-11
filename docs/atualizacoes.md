@@ -42,7 +42,7 @@ Cada release tem exatamente um APK de atualização. Para a tag `0.0.11`, o arqu
 
 O [workflow](../.github/workflows/publish-update.yml) roda os testes, assina o APK, verifica pacote, versão e certificado, e publica o arquivo na release estável da tag. Cada componente da tag vai de 0 a 999 e o código é `major × 1.000.000 + minor × 1.000 + patch`. Por exemplo, `0.1.0` gera `boad-1000.apk`. A release com o maior código de APK publicado é a que o app oferece como atualização.
 
-Se um envio falhar e deixar uma release em rascunho, confira o erro no Actions e descarte somente o rascunho incompleto antes de reexecutar o workflow. Use um código maior quando quiser distribuir uma atualização aos aparelhos que já instalaram a release mais recente.
+Para refazer uma publicação com o workflow atualizado, abra **Actions → Publicar atualização do B.O.A.D. → Run workflow**, selecione `main` e informe a tag que já existe. Se a falha deixou uma release em rascunho, confira o erro e descarte o rascunho incompleto antes de executar novamente. Use um código maior quando quiser distribuir uma atualização aos aparelhos que já instalaram a release mais recente.
 
 ## Gerar o APK assinado
 
