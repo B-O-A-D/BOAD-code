@@ -16,7 +16,10 @@ internal class AppUpdateUi(
     private val mayAnnounce: () -> Boolean,
     savedState: Bundle?,
 ) {
-    private val prefs = activity.getSharedPreferences("app_updates", Context.MODE_PRIVATE)
+    private val prefs = activity.getSharedPreferences(
+        "app_updates_${GithubUpdateSource.REPOSITORY.replace('/', '_')}",
+        Context.MODE_PRIVATE
+    )
     private val source = GithubUpdateSource()
     private val installer = UpdateInstaller(activity.applicationContext)
     private val worker = Executors.newSingleThreadExecutor()

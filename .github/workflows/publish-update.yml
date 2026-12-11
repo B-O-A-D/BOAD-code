@@ -1,0 +1,132 @@
+name: Publicar atualização do B.O.A.D.
+
+on:
+  push:
+    tags:
+      - '*.*.*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: boad-public-release
+  queue: max
+
+jobs:
+  release:
+    if: github.repository == 'B-O-A-D/BOAD-code' && !github.event.deleted
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    env:
+      BUILD_TOOLS_VERSION: '36.0.0'
+    steps:
+      - name: Baixar o código da versão
+        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Validar a tag de lançamento
+        id: version
+        shell: bash
+        run: |
+          version_pattern='^(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,2})$'
+          if [[ ! "$GITHUB_REF_NAME" =~ $version_pattern ]] || [[ "$GITHUB_REF_NAME" == 0.0.0 ]]; then
+            echo 'Use uma tag como 0.0.11, sem prefixo e com até três dígitos por componente.' >&2
+            exit 1
+          fi
+          version_code=$((BASH_REMATCH[1] * 1000000 + BASH_REMATCH[2] * 1000 + BASH_REMATCH[3]))
+          if ! git merge-base --is-ancestor HEAD refs/remotes/origin/main; then
+            echo 'A tag de lançamento deve apontar para um commit que já está na main.' >&2
+            exit 1
+          fi
+          printf 'name=%s\ncode=%s\n' "$GITHUB_REF_NAME" "$version_code" >> "$GITHUB_OUTPUT"
+
+      - name: Configurar o JDK
+        uses: actions/setup-java@f2beeb24e141e01a676f977032f5a29d81c9e27e # v5.1.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Testar e compilar o APK de distribuição
+        shell: bash
+        env:
+          VERSION_NAME: ${{ steps.version.outputs.name }}
+          VERSION_CODE: ${{ steps.version.outputs.code }}
+        run: |
+          sdkmanager --install "platforms;android-36" "build-tools;35.0.0" "build-tools;$BUILD_TOOLS_VERSION"
+          bash ./gradlew clean test assembleRelease --no-daemon \
+            -PboadVersionName="$VERSION_NAME" -PboadVersionCode="$VERSION_CODE"
+
+      - name: Assinar e verificar o APK
+        shell: bash
+        env:
+          VERSION_NAME: ${{ steps.version.outputs.name }}
+          VERSION_CODE: ${{ steps.version.outputs.code }}
+          BOAD_KEYSTORE_BASE64: ${{ secrets.BOAD_KEYSTORE_BASE64 }}
+          BOAD_KEYSTORE_PASSWORD: ${{ secrets.BOAD_KEYSTORE_PASSWORD }}
+          BOAD_SIGNING_CERT_SHA256: ${{ vars.BOAD_SIGNING_CERT_SHA256 }}
+        run: |
+          : "${BOAD_KEYSTORE_BASE64:?Configure o segredo BOAD_KEYSTORE_BASE64.}"
+          : "${BOAD_KEYSTORE_PASSWORD:?Configure o segredo BOAD_KEYSTORE_PASSWORD.}"
+          expected=${BOAD_SIGNING_CERT_SHA256//:/}
+          expected=${expected,,}
+          if [[ ! "$expected" =~ ^[a-f0-9]{64}$ ]]; then
+            echo 'Configure BOAD_SIGNING_CERT_SHA256 com o SHA-256 do certificado de distribuição.' >&2
+            exit 1
+          fi
+
+          keystore=$(mktemp "$RUNNER_TEMP/boad-key.XXXXXXXX")
+          trap 'rm -f -- "$keystore"' EXIT
+          printf '%s' "$BOAD_KEYSTORE_BASE64" | base64 --decode > "$keystore"
+
+          tools="$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION"
+          apk="$RUNNER_TEMP/boad-$VERSION_CODE.apk"
+          "$tools/apksigner" sign --ks "$keystore" --ks-type PKCS12 --ks-key-alias boad \
+            --ks-pass env:BOAD_KEYSTORE_PASSWORD --key-pass env:BOAD_KEYSTORE_PASSWORD \
+            --out "$apk" app/build/outputs/apk/release/app-release-unsigned.apk
+          verification=$("$tools/apksigner" verify --print-certs "$apk")
+          actual=$(awk -F ': ' '$1 == "Signer #1 certificate SHA-256 digest" { print $2 }' <<< "$verification")
+          if [[ "$actual" != "$expected" ]]; then
+            echo 'A assinatura do APK não corresponde ao certificado de distribuição configurado.' >&2
+            exit 1
+          fi
+
+          badging=$("$tools/aapt" dump badging "$apk")
+          package="package: name='com.ba.protector' versionCode='$VERSION_CODE' versionName='$VERSION_NAME'"
+          if [[ "${badging%%$'\n'*}" != "$package "* ]]; then
+            echo 'O pacote, o código ou o nome da versão no APK está incorreto.' >&2
+            exit 1
+          fi
+          if [[ ! -s "$apk" ]] || (( $(stat -c %s "$apk") > 50 * 1024 * 1024 )); then
+            echo 'O APK ultrapassa o tamanho aceito pelo atualizador ou está vazio.' >&2
+            exit 1
+          fi
+
+      - name: Publicar a atualização no canal público
+        shell: bash
+        env:
+          VERSION_NAME: ${{ steps.version.outputs.name }}
+          VERSION_CODE: ${{ steps.version.outputs.code }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Keep the in-app update channel on the highest APK version even if tags build out of order.
+          asset_codes=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '
+            .[] | select(.draft == false and .prerelease == false) | .assets[]
+            | select(.state == "uploaded") | .name | capture("^boad-(?<code>[1-9][0-9]{0,9})\\.apk$").code')
+          latest=true
+          while IFS= read -r published_code; do
+            if [[ -n "$published_code" ]] && (( VERSION_CODE == published_code )); then
+              echo 'Já existe um APK publicado com esse código de versão.' >&2
+              exit 1
+            fi
+            if [[ -n "$published_code" ]] && (( VERSION_CODE < published_code )); then
+              latest=false
+            fi
+          done <<< "$asset_codes"
+
+          gh release create "$VERSION_NAME" "$RUNNER_TEMP/boad-$VERSION_CODE.apk" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --latest="$latest" \
+            --title "B.O.A.D. $VERSION_NAME" --notes "APK oficial do B.O.A.D. $VERSION_NAME."
