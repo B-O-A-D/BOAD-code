@@ -21,6 +21,14 @@ class ProtectionUiPolicyTest {
     }
 
     @Test
+    fun alwaysOnHidesPendingDisconnectWithoutClaimingAMissingTunnel() {
+        for (mode in listOf(ProtectionMode.WAITING, ProtectionMode.READY_TO_DISABLE)) {
+            assertEquals(ProtectionMode.PROTECTED, ProtectionUiPolicy.visibleMode(mode, true, alwaysOn = true))
+            assertEquals(ProtectionMode.PROTECTION_ERROR, ProtectionUiPolicy.visibleMode(mode, false, alwaysOn = true))
+        }
+    }
+
+    @Test
     fun countdownRoundsUpUntilFullSecondHasElapsed() {
         assertEquals("20:00", ProtectionUiPolicy.countdown(1_200_000L))
         assertEquals("20:00", ProtectionUiPolicy.countdown(1_199_999L))

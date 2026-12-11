@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.ba.protector.SafeSearchTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-20T17:02:00" hostname="JFABIOGUIMARAES" time="0.002">
-  <properties/>
-  <testcase name="googleGetsSafeVip" classname="com.ba.protector.SafeSearchTest" time="0.001"/>
-  <testcase name="unrelatedHostIsNotRewritten" classname="com.ba.protector.SafeSearchTest" time="0.0"/>
-  <testcase name="ipv6DoesNotBypassVip" classname="com.ba.protector.SafeSearchTest" time="0.0"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

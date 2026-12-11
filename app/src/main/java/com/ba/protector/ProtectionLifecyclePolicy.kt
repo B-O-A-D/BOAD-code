@@ -1,6 +1,25 @@
 package com.ba.protector
 
+enum class VpnStartOrigin { MANUAL, RESTORE, SYSTEM_ALWAYS_ON }
+
 object ProtectionLifecyclePolicy {
+    fun canStartVpn(
+        snapshot: ProtectionSnapshot,
+        nowEpochMs: Long,
+        origin: VpnStartOrigin,
+        previouslyRevoked: Boolean,
+        hasVpnAuthorization: () -> Boolean,
+    ): Boolean {
+        if (snapshot.message.isBlank()) return false
+        val shouldStart = when (origin) {
+            VpnStartOrigin.MANUAL -> true
+            VpnStartOrigin.RESTORE -> !previouslyRevoked && shouldRestoreAfterBoot(snapshot, nowEpochMs)
+            VpnStartOrigin.SYSTEM_ALWAYS_ON -> shouldRestoreAfterBoot(snapshot, nowEpochMs)
+        }
+        // VpnService.prepare() can replace the current VPN. Check saved intent first.
+        return shouldStart && hasVpnAuthorization()
+    }
+
     fun shouldRestoreAfterBoot(snapshot: ProtectionSnapshot, nowEpochMs: Long): Boolean {
         if (snapshot.message.isBlank()) return false
         return when (snapshot.mode) {

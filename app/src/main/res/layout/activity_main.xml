@@ -22,10 +22,16 @@
             android:layout_weight="1" android:layout_marginLeft="12dp"
             android:text="B.O.A.D" android:textSize="21sp" android:textStyle="bold"
             android:textColor="#1B332E" />
-        <ImageButton android:id="@+id/settings" android:layout_width="48dp"
-            android:layout_height="48dp" android:background="@drawable/settings_circle"
-            android:src="@drawable/tune" android:padding="13dp"
-            android:contentDescription="Configurações" />
+        <FrameLayout android:layout_width="48dp" android:layout_height="48dp">
+            <ImageButton android:id="@+id/settings" android:layout_width="match_parent"
+                android:layout_height="match_parent" android:background="@drawable/settings_circle"
+                android:src="@drawable/tune" android:padding="13dp"
+                android:contentDescription="@string/settings_description" />
+            <View android:id="@+id/update_badge" android:layout_width="12dp" android:layout_height="12dp"
+                android:layout_gravity="top|end" android:layout_marginTop="1dp" android:layout_marginEnd="1dp"
+                android:background="@drawable/update_badge_dot" android:importantForAccessibility="no"
+                android:visibility="gone" />
+        </FrameLayout>
     </LinearLayout>
 
     <ScrollView android:id="@+id/main_scroll" android:layout_width="match_parent"
@@ -307,6 +313,10 @@
             android:layout_width="match_parent" android:layout_height="54dp"
             android:layout_marginTop="9dp" android:background="@drawable/button_outline"
             android:textColor="#236A52" android:visibility="gone" />
+        <TextView android:id="@+id/main_version_footer"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="14dp" android:gravity="center"
+            android:textColor="#8A9892" android:textSize="12sp" />
     </LinearLayout>
 </LinearLayout>
 <include android:id="@+id/aux_root" layout="@layout/aux_screen"

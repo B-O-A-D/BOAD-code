@@ -2,9 +2,16 @@ package com.ba.protector
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.app.admin.DevicePolicyManager
+import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.Gravity
@@ -19,6 +26,7 @@ import android.widget.Switch
 import android.widget.TableLayout
 import android.widget.TableRow
 import android.widget.TextView
+import android.widget.Toast
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -45,12 +53,35 @@ class AuxScreens(
     private var calendarDirty = true
     private var editorError = false
     private val locale = Locale.forLanguageTag("pt-BR")
+    private val pilotAdmin = if (BuildConfig.DEVICE_ADMIN_PILOT && Build.VERSION.SDK_INT >= 33 &&
+        activity.packageManager.hasSystemFeature(PackageManager.FEATURE_DEVICE_ADMIN)
+    ) {
+        ComponentName(activity, PilotDeviceAdminReceiver::class.java)
+    } else null
 
     val isMain: Boolean get() = screen == Screen.MAIN
 
     init {
         activity.findViewById<ImageButton>(R.id.aux_back).setOnClickListener { back() }
         activity.findViewById<Button>(R.id.open_message_editor).setOnClickListener { openMessageEditor() }
+        pilotAdmin?.let { component ->
+            activity.findViewById<View>(R.id.device_admin_settings).visibility = View.VISIBLE
+            activity.findViewById<Button>(R.id.authorize_device_admin).setOnClickListener {
+                requestDeviceAdmin(component)
+            }
+        }
+        activity.findViewById<View>(R.id.always_on_settings).visibility =
+            if (Build.VERSION.SDK_INT >= 24) View.VISIBLE else View.GONE
+        activity.findViewById<TextView>(R.id.always_on_instructions).text = activity.getString(
+            R.string.always_on_instructions, activity.getString(R.string.app_name),
+        )
+        activity.findViewById<Button>(R.id.open_vpn_settings).setOnClickListener {
+            try {
+                activity.startActivity(Intent(Settings.ACTION_VPN_SETTINGS))
+            } catch (_: ActivityNotFoundException) {
+                Toast.makeText(activity, R.string.vpn_settings_fallback, Toast.LENGTH_LONG).show()
+            }
+        }
         activity.findViewById<Switch>(R.id.safe_search_switch).setOnClickListener { toggleSafeSearch() }
         activity.findViewById<Button>(R.id.safe_search_confirm).setOnClickListener { confirmSafeSearch() }
         activity.findViewById<Button>(R.id.safe_search_cancel).setOnClickListener {
@@ -140,6 +171,9 @@ class AuxScreens(
                 title.text = "Configurações"
                 primary.text = "Concluir"
                 primary.setOnClickListener { back() }
+                activity.findViewById<View>(R.id.vpn_lockdown_warning).visibility =
+                    if (BlockVpnService.lockdownActive) View.VISIBLE else View.GONE
+                pilotAdmin?.let(::renderDeviceAdmin)
                 renderSafeSearch()
             }
             Screen.MESSAGE -> {
@@ -175,6 +209,26 @@ class AuxScreens(
         activity.findViewById<TextView>(R.id.aux_action_error).visibility = View.GONE
         onRender()
         activity.findViewById<ScrollView>(R.id.aux_scroll).scrollTo(0, 0)
+    }
+
+    private fun requestDeviceAdmin(component: ComponentName) {
+        val consent = Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
+            .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, component)
+            .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, activity.getString(R.string.device_admin_explanation))
+        try {
+            activity.startActivity(consent)
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(activity, R.string.device_admin_unavailable, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun renderDeviceAdmin(component: ComponentName) {
+        val active = activity.getSystemService(DevicePolicyManager::class.java)?.isAdminActive(component) == true
+        activity.findViewById<TextView>(R.id.device_admin_status).setText(
+            if (active) R.string.device_admin_enabled else R.string.device_admin_disabled,
+        )
+        activity.findViewById<Button>(R.id.authorize_device_admin).visibility =
+            if (active) View.GONE else View.VISIBLE
     }
 
     private fun openMessageEditor() {

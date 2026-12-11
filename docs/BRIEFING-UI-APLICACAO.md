@@ -30,7 +30,7 @@ O diferencial é o fluxo de desativação: pedir, esperar, ler um lembrete pesso
 - Filtro de consultas DNS UDP/IPv4.
 - Lista embutida StevenBlack porn-only, com cerca de 76 mil domínios no snapshot integrado.
 - Bloqueia domínio exato e seus subdomínios; não usa correspondência por simples substring.
-- Responde NXDOMAIN aos domínios bloqueados; encaminha consultas permitidas ao resolvedor 1.1.1.1 por socket protegido da VPN.
+- Responde NXDOMAIN aos domínios bloqueados e encaminha consultas permitidas pelo DNS da rede em uso.
 - Lista carregada automaticamente, sem cadastro manual de sites.
 - Não há atualização automática da lista nesta versão.
 

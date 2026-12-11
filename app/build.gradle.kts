@@ -7,6 +7,10 @@ android {
     namespace = "com.ba.protector"
     compileSdk = 36
 
+    buildFeatures {
+        buildConfig = true
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -16,8 +20,9 @@ android {
         applicationId = "com.ba.protector"
         minSdk = 23
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = providers.gradleProperty("boadVersionCode").map { it.toInt() }.getOrElse(2)
+        versionName = providers.gradleProperty("boadVersionName").getOrElse("0.0.2")
+        buildConfigField("boolean", "DEVICE_ADMIN_PILOT", "false")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -30,6 +35,11 @@ android {
         create("pilot") {
             initWith(getByName("release"))
             signingConfig = signingConfigs.getByName("debug")
+        }
+        create("adminPilot") {
+            initWith(getByName("pilot"))
+            applicationIdSuffix = ".adminpilot"
+            buildConfigField("boolean", "DEVICE_ADMIN_PILOT", "true")
         }
     }
 

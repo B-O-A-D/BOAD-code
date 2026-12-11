@@ -12,21 +12,18 @@ import android.os.Handler
 import android.os.Looper
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
-import android.system.OsConstants
+import android.system.ErrnoException
 import android.system.Os
+import android.system.OsConstants
 import android.system.StructPollfd
 import android.util.Log
 import java.io.FileInputStream
-import java.io.FileOutputStream
 import java.io.IOException
-import java.net.DatagramPacket
-import java.net.DatagramSocket
-import java.net.InetSocketAddress
 
 /** DNS-only local VPN. See docs/blocklist-source.md for coverage and bypass limitations. */
 class BlockVpnService : VpnService() {
-    private class Session(val tunnel: ParcelFileDescriptor) {
-        @Volatile var socket: DatagramSocket? = null
+    private class Session(val tunnel: ParcelFileDescriptor, val resolver: DnsNetworkResolver) {
+        lateinit var queries: DnsQueryDispatcher
         var worker: Thread? = null
     }
 
@@ -37,31 +34,45 @@ class BlockVpnService : VpnService() {
     private var destroyed = false
     private var lastTunnelRecoveryMs: Long? = null
 
+    override fun onCreate() {
+        super.onCreate()
+        currentService = this
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val store = ProtectionStateStore(this)
-        if (intent == null) {
+        try {
+            val action = intent?.action
+            val appRequestedForeground = Build.VERSION.SDK_INT >= 26 &&
+                (action == ACTION_MANUAL_START || action == ACTION_RESTORE)
+            // Honor startForegroundService even if authorization changed since the caller checked it.
+            if (appRequestedForeground) startForeground(NOTIFICATION_ID, notification())
+
+            val origin = when {
+                action == ACTION_MANUAL_START -> VpnStartOrigin.MANUAL
+                intent == null || action == ACTION_RESTORE -> VpnStartOrigin.RESTORE
+                Build.VERSION.SDK_INT >= 29 && isAlwaysOn() -> VpnStartOrigin.SYSTEM_ALWAYS_ON
+                Build.VERSION.SDK_INT < 29 && action == SERVICE_INTERFACE -> VpnStartOrigin.SYSTEM_ALWAYS_ON
+                else -> VpnStartOrigin.RESTORE
+            }
+            val store = ProtectionStateStore(this)
             val snapshot = store.reconcileBoot()
-            if (store.wasVpnAuthorizationRevoked() ||
-                !ProtectionLifecyclePolicy.shouldRestoreAfterBoot(snapshot, System.currentTimeMillis())) {
-                stopSelf()
+            val shouldStart = ProtectionLifecyclePolicy.canStartVpn(
+                snapshot, System.currentTimeMillis(), origin, store.wasVpnAuthorizationRevoked(),
+            ) { prepare(this) == null }
+            if (!shouldStart) {
+                if (session != null || loadingBlocklist) return START_STICKY
+                stopSelf(startId)
                 return START_NOT_STICKY
             }
-        }
-        if (session != null && prepare(this) == null) {
-            isRunning = true
-            val snapshot = store.load()
-            if (snapshot.mode !in setOf(ProtectionMode.WAITING, ProtectionMode.READY_TO_DISABLE)) {
-                store.save(snapshot.copy(mode = ProtectionMode.PROTECTED, waitStartedElapsedMs = null, disableUntilEpochMs = null))
+            if (session != null) {
+                isRunning = true
+                if (snapshot.mode !in setOf(ProtectionMode.WAITING, ProtectionMode.READY_TO_DISABLE)) {
+                    store.save(snapshot.copy(mode = ProtectionMode.PROTECTED, waitStartedElapsedMs = null, disableUntilEpochMs = null))
+                }
+                return START_STICKY
             }
-            return START_STICKY
-        }
-        if (loadingBlocklist) return START_STICKY
-        closeSession()
-        try {
-            startForeground(NOTIFICATION_ID, notification())
-            check(prepare(this) == null) { "VPN authorization is missing." }
-            store.reconcileBoot()
-            check(store.load().message.isNotBlank()) { "Personal message is required." }
+            if (loadingBlocklist) return START_STICKY
+            if (!appRequestedForeground) startForeground(NOTIFICATION_ID, notification())
             loadingBlocklist = true
             isStarting = true
             val generation = ++loadGeneration
@@ -96,6 +107,7 @@ class BlockVpnService : VpnService() {
 
     private fun establishVpn(store: ProtectionStateStore, repository: DomainBlocklistRepository) {
         check(prepare(this) == null) { "VPN authorization is missing." }
+        val resolver = DnsNetworkResolver(this)
         val tunnel = Builder()
             .setSession("Bloqueador DNS")
             .setMtu(1500)
@@ -105,15 +117,19 @@ class BlockVpnService : VpnService() {
             .allowFamily(OsConstants.AF_INET6)
             .setBlocking(false)
             .establish() ?: error("VPN interface could not be established.")
-        val activeSession = Session(tunnel)
+        val activeSession = Session(tunnel, resolver)
+        activeSession.queries = DnsQueryDispatcher(repository::shouldBlock, resolver::resolve) { query, response ->
+            writeDnsResponse(activeSession, repository, query, response)
+        }
         session = activeSession
+        resolver.start(mainHandler)
         isRunning = true
         store.recordVpnEstablished()
         val snapshot = store.load()
         if (snapshot.mode !in setOf(ProtectionMode.WAITING, ProtectionMode.READY_TO_DISABLE)) {
             store.save(snapshot.copy(mode = ProtectionMode.PROTECTED, waitStartedElapsedMs = null, disableUntilEpochMs = null))
         }
-        activeSession.worker = Thread({ processDns(activeSession, repository) }, "local-dns-vpn").also { it.start() }
+        activeSession.worker = Thread({ processDns(activeSession, repository, store) }, "local-dns-vpn").also { it.start() }
     }
 
     private fun activationFailed(failure: Throwable) {
@@ -125,10 +141,9 @@ class BlockVpnService : VpnService() {
         stopSelf()
     }
 
-    private fun processDns(active: Session, repository: DomainBlocklistRepository) {
+    private fun processDns(active: Session, repository: DomainBlocklistRepository, store: ProtectionStateStore) {
         try {
             val input = FileInputStream(active.tunnel.fileDescriptor)
-            val output = FileOutputStream(active.tunnel.fileDescriptor)
             val buffer = ByteArray(65535)
             val poll = StructPollfd().apply {
                 fd = active.tunnel.fileDescriptor
@@ -140,20 +155,38 @@ class BlockVpnService : VpnService() {
                 val length = input.read(buffer)
                 check(length > 0) { "VPN interface closed." }
                 val query = DnsPacketCodec.parseIpv4Udp(buffer, length) ?: continue
-                if (!query.destinationIp.contentEquals(byteArrayOf(10, 111, 0, 2))) continue
-                val host = DnsPacketCodec.questionHost(query.payload) ?: continue
-                val response = if (repository.shouldBlock(host)) {
-                    DnsPacketCodec.errorResponse(query.payload, 3)
-                } else {
-                    (if (ProtectionStateStore(this).safeSearchEnabled()) DnsPacketCodec.safeSearchResponse(query.payload) else null)
-                        ?: forward(active, query.payload) ?: DnsPacketCodec.errorResponse(query.payload, 2)
-                }
-                if (response != null && session === active) output.write(DnsPacketCodec.replyIpv4Udp(query, response))
+                if (!query.destinationIp.contentEquals(DNS_IPV4)) continue
+                active.queries.handle(query, store.safeSearchEnabled())
             }
         } catch (failure: Exception) {
-            mainHandler.post {
-                if (session === active) recoverTunnel(repository, failure)
+            reportTunnelFailure(active, repository, failure)
+        }
+    }
+
+    private fun writeDnsResponse(
+        active: Session,
+        repository: DomainBlocklistRepository,
+        query: DnsPacketCodec.UdpQuery,
+        response: ByteArray,
+    ) {
+        val packet = DnsPacketCodec.replyIpv4Udp(query, response)
+        try {
+            synchronized(active) {
+                if (session === active) Os.write(active.tunnel.fileDescriptor, packet, 0, packet.size)
             }
+        } catch (failure: ErrnoException) {
+            // A full nonblocking tunnel can drop one datagram. The DNS client can retry it.
+            if (failure.errno !in setOf(OsConstants.EAGAIN, OsConstants.ENOBUFS, OsConstants.EINTR)) {
+                reportTunnelFailure(active, repository, failure)
+            }
+        } catch (failure: IOException) {
+            reportTunnelFailure(active, repository, failure)
+        }
+    }
+
+    private fun reportTunnelFailure(active: Session, repository: DomainBlocklistRepository, failure: Exception) {
+        mainHandler.post {
+            if (session === active) recoverTunnel(repository, failure)
         }
     }
 
@@ -181,60 +214,41 @@ class BlockVpnService : VpnService() {
         }
     }
 
-    private fun forward(active: Session, query: ByteArray): ByteArray? = try {
-        DatagramSocket().use { socket ->
-            active.socket = socket
-            if (session !== active) return@use null
-            check(protect(socket)) { "Could not protect upstream DNS socket." }
-            socket.soTimeout = 3000
-            socket.connect(InetSocketAddress("1.1.1.1", 53))
-            socket.send(DatagramPacket(query, query.size))
-            val packet = DatagramPacket(ByteArray(65507), 65507)
-            socket.receive(packet)
-            val response = packet.data.copyOf(packet.length)
-            response.takeIf {
-                it.size >= 12 && it[0] == query[0] && it[1] == query[1] && it[2].toInt() and 0x80 != 0
-            }
-        }
-    } catch (_: IOException) {
-        // An unavailable upstream network only fails this DNS query.
-        null
-    } finally {
-        active.socket = null
-    }
-
     override fun onRevoke() {
         mainHandler.post {
             if (destroyed) return@post
-            loadGeneration++
-            loadingBlocklist = false
-            isStarting = false
             Log.i(TAG, "Android revoked VPN authorization")
             val store = ProtectionStateStore(this)
             store.recordVpnAuthorizationRevoked()
             val snapshot = store.load()
             if (ProtectionLifecyclePolicy.shouldRestoreAfterBoot(snapshot, System.currentTimeMillis())) recordError()
-            closeSession()
+            stopFiltering()
             stopSelf()
         }
     }
 
     override fun onDestroy() {
         destroyed = true
+        if (currentService === this) currentService = null
+        stopFiltering()
+        if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE) else stopForeground(true)
+        super.onDestroy()
+    }
+
+    private fun stopFiltering() {
         loadGeneration++
         loadingBlocklist = false
         isStarting = false
         closeSession()
-        if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE) else stopForeground(true)
-        super.onDestroy()
     }
 
     private fun closeSession() {
         val active = session ?: return
         session = null
         isRunning = false
-        active.socket?.close()
-        runCatching { active.tunnel.close() }
+        active.queries.close()
+        synchronized(active) { runCatching { active.tunnel.close() } }
+        active.resolver.close()
         active.worker?.interrupt()
     }
 
@@ -261,25 +275,36 @@ class BlockVpnService : VpnService() {
     }
 
     companion object {
+        private var currentService: BlockVpnService? = null
+        val alwaysOnActive: Boolean
+            get() = Build.VERSION.SDK_INT >= 29 && currentService?.isAlwaysOn() == true
+        val lockdownActive: Boolean
+            get() = Build.VERSION.SDK_INT >= 29 && currentService?.isLockdownEnabled() == true
         @Volatile var isRunning: Boolean = false
             private set
         @Volatile var isStarting: Boolean = false
             private set
         private const val TAG = "BoadVpn"
+        private const val ACTION_MANUAL_START = "com.ba.protector.START_VPN"
+        private const val ACTION_RESTORE = "com.ba.protector.RESTORE_VPN"
         private const val TUNNEL_RETRY_INTERVAL_MS = 60_000L
         private const val DNS_ADDRESS = "10.111.0.2"
+        private val DNS_IPV4 = byteArrayOf(10, 111, 0, 2)
         private const val NOTIFICATION_ID = 1
         private const val CHANNEL_ID = "protection"
 
-        /** Call after the Activity has completed the Android VPN consent flow. */
-        fun startProtection(context: Context) {
+        /** Call only with existing Android VPN authorization. */
+        fun startProtection(context: Context, automatic: Boolean = false) {
             check(prepare(context) == null) { "Complete Android VPN consent before starting protection." }
             val intent = Intent(context, BlockVpnService::class.java)
+                .setAction(if (automatic) ACTION_RESTORE else ACTION_MANUAL_START)
             if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(intent) else context.startService(intent)
         }
 
         /** Persist an authorized disabled state before stopping, so destruction does not report a failure. */
         fun stopProtection(context: Context) {
+            // Android can keep the service bound while its tunnel is open.
+            currentService?.stopFiltering()
             context.stopService(Intent(context, BlockVpnService::class.java))
         }
     }
