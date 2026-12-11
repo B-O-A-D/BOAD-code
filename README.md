@@ -1,3 +1,5 @@
+**Português** | [English](README.en.md)
+
 # B.O.A.D.
 
 O B.O.A.D. é um app Android para quem quer bloquear sites adultos no próprio celular. Ele combina um filtro de domínios com uma pausa de 20 minutos antes da desativação. Na hora de decidir, o app mostra a mensagem e as fotos que você escolheu para lembrar por que ligou a proteção.
