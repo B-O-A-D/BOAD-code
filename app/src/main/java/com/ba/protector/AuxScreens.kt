@@ -52,6 +52,7 @@ class AuxScreens(
     private var calendarDirty = true
     private var editorError = false
     private val locale = Locale.forLanguageTag("pt-BR")
+    private val blocklistSources = BlocklistSourcesSettings(activity)
     private val deviceAdmin = if (Build.VERSION.SDK_INT >= 33 &&
         activity.packageManager.hasSystemFeature(PackageManager.FEATURE_DEVICE_ADMIN)
     ) {
@@ -172,6 +173,7 @@ class AuxScreens(
                     if (BlockVpnService.lockdownActive) View.VISIBLE else View.GONE
                 deviceAdmin?.let(::renderDeviceAdmin)
                 renderSafeSearch()
+                blocklistSources.render()
             }
             Screen.MESSAGE -> {
                 title.text = "Mensagem pessoal"

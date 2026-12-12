@@ -30,4 +30,18 @@
     <string name="device_admin_authorize">Autorizar administrador</string>
     <string name="device_admin_explanation">Com sua autorização, o Android pode ocultar o botão “Parar” do B.O.A.D. na lista de apps ativos.</string>
     <string name="device_admin_unavailable">O Android não abriu a tela de autorização de administrador.</string>
+    <string name="blocklist_sources_title">Sites adicionados ao bloqueio</string>
+    <string name="blocklist_sources_description">Cole o link de um site ou digite o domínio para bloquear o site e seus subdomínios. A lista original é fixa.</string>
+    <string name="blocklist_source_url_hint">https://exemplo.com</string>
+    <string name="blocklist_source_add">Adicionar site</string>
+    <string name="blocklist_source_loading">Aguarde…</string>
+    <string name="blocklist_source_added">Site adicionado ao bloqueio.</string>
+    <string name="blocklist_source_removed">Item removido.</string>
+    <string name="blocklist_source_load_failed">Não foi possível carregar os sites adicionados.</string>
+    <string name="blocklist_source_add_failed">Confira se o link é de um site válido que ainda não está na lista.</string>
+    <string name="blocklist_source_remove_failed">A remoção requer que a proteção esteja desativada.</string>
+    <string name="blocklist_source_removal_hint">Para remover um item que você adicionou, conclua a desativação da proteção.</string>
+    <string name="blocklist_source_remove_title">Remover este item?</string>
+    <string name="blocklist_source_remove">Remover</string>
+    <string name="blocklist_source_remove_named">Remover %1$s</string>
 </resources>

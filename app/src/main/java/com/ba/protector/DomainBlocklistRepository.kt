@@ -23,10 +23,13 @@ class DomainBlocklistRepository private constructor(private val domains: PackedD
         }
     }
 
-    private companion object {
-        val separator = Regex("\\s+")
+    internal companion object {
+        private val separator = Regex("\\s+")
 
-        fun parse(lines: Sequence<String>): PackedDomainIndex = PackedDomainIndex.fromDomains(
+        fun fromEntries(entries: Collection<String>): DomainBlocklistRepository =
+            DomainBlocklistRepository(parse(entries.asSequence().flatMap { it.lineSequence() }))
+
+        private fun parse(lines: Sequence<String>): PackedDomainIndex = PackedDomainIndex.fromDomains(
             lines.flatMap { line ->
                 val fields = line.substringBefore('#').trim().split(separator)
                 val hosts = if (fields.firstOrNull() in setOf("0.0.0.0", "127.0.0.1", "::")) fields.drop(1) else fields
