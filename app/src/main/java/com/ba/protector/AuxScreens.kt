@@ -43,7 +43,7 @@ class AuxScreens(
 ) {
     private enum class Screen {
         MAIN, SETTINGS, REFLECTION, MESSAGE, DATE, TIME,
-        SAFE_SEARCH, BLOCKLIST, VPN, ADMIN,
+        SAFE_SEARCH, BLOCKLIST, VPN, ADMIN, UPDATES,
     }
     private var screen = savedState?.getString("aux_screen")?.let { name ->
         runCatching { Screen.valueOf(name) }.getOrNull()
@@ -85,6 +85,7 @@ class AuxScreens(
         moveSetting(R.id.settings_blocklist_card, R.id.detail_blocklist)
         moveSetting(R.id.always_on_settings, R.id.detail_vpn)
         moveSetting(R.id.device_admin_settings, R.id.detail_admin)
+        moveSetting(R.id.update_section_card, R.id.detail_update)
         addSettingRow(R.id.settings_protection_group, "SafeSearch do Google",
             "Filtro para buscas do Google", Screen.SAFE_SEARCH)
         addSettingRow(R.id.settings_protection_group, "Sites adicionados ao bloqueio",
@@ -93,13 +94,15 @@ class AuxScreens(
             "VPN sempre ativa", "Configuração do Android", Screen.VPN)
         if (deviceAdmin != null) addSettingRow(R.id.settings_device_group,
             "Administrador do dispositivo", "Autorização opcional", Screen.ADMIN)
+        if (!BuildConfig.DEVICE_ADMIN_PILOT) addSettingRow(R.id.settings_app_group,
+            "Atualização do app", "Buscar ou instalar uma nova versão", Screen.UPDATES)
         if (deviceAdmin == null) {
             activity.findViewById<View>(R.id.settings_device_heading).visibility = View.GONE
             activity.findViewById<View>(R.id.settings_device_group).visibility = View.GONE
         }
         if (BuildConfig.DEVICE_ADMIN_PILOT) {
             activity.findViewById<View>(R.id.settings_app_heading).visibility = View.GONE
-            activity.findViewById<View>(R.id.update_section_card).visibility = View.GONE
+            activity.findViewById<View>(R.id.settings_app_group).visibility = View.GONE
         }
         activity.findViewById<ImageButton>(R.id.aux_back).setOnClickListener { back() }
         activity.findViewById<Button>(R.id.open_message_editor).setOnClickListener { openMessageEditor() }
@@ -175,7 +178,7 @@ class AuxScreens(
         when (screen) {
             Screen.MAIN -> return false
             Screen.SETTINGS, Screen.REFLECTION, Screen.DATE -> screen = Screen.MAIN
-            Screen.SAFE_SEARCH, Screen.BLOCKLIST, Screen.VPN, Screen.ADMIN ->
+            Screen.SAFE_SEARCH, Screen.BLOCKLIST, Screen.VPN, Screen.ADMIN, Screen.UPDATES ->
                 screen = Screen.SETTINGS
             Screen.MESSAGE -> {
                 hideKeyboard()
@@ -205,6 +208,7 @@ class AuxScreens(
             Screen.BLOCKLIST to R.id.detail_blocklist,
             Screen.VPN to R.id.detail_vpn,
             Screen.ADMIN to R.id.detail_admin,
+            Screen.UPDATES to R.id.detail_update,
         )
         activity.findViewById<View>(R.id.settings_detail_panel).visibility =
             if (details.any { it.first == screen }) View.VISIBLE else View.GONE
@@ -256,6 +260,7 @@ class AuxScreens(
                 title.text = "Administrador do dispositivo"
                 deviceAdmin?.let(::renderDeviceAdmin)
             }
+            Screen.UPDATES -> title.text = "Atualização do app"
             Screen.REFLECTION -> {
                 title.text = "Minha reflexão"
                 primary.text = "Ver como aparece"
