@@ -50,7 +50,7 @@ internal class BlocklistSourcesSettings(private val activity: Activity) {
         worker.execute {
             val result = runCatching {
                 change()
-                sources.urls()
+                sources.entries()
             }
             activity.runOnUiThread {
                 if (activity.isDestroyed || activity.isFinishing) return@runOnUiThread
@@ -69,10 +69,10 @@ internal class BlocklistSourcesSettings(private val activity: Activity) {
         }
     }
 
-    private fun showSources(urls: List<String>) {
+    private fun showSources(entries: List<String>) {
         rows.removeAllViews()
         removalButtons.clear()
-        for (url in urls) {
+        for (url in entries) {
             val row = activity.layoutInflater.inflate(R.layout.blocklist_source_row, rows, false)
             row.findViewById<TextView>(R.id.blocklist_source_link).text = url
             removalButtons += row.findViewById<Button>(R.id.blocklist_source_remove).apply {

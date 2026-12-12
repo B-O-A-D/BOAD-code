@@ -5,13 +5,17 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 
-/** Saved snapshots of external sources. The built-in resource is never stored here. */
+/** Stored user additions. The built-in resource is never stored here. */
 internal class BlocklistSources(
     context: Context,
     private val state: ProtectionStateStore = ProtectionStateStore(context),
     databaseName: String = "blocklist_sources.db",
 ) : SQLiteOpenHelper(context.applicationContext, databaseName, null, 1) {
-    @Volatile private var cached: Map<String, DomainBlocklistRepository>? = null
+    private class Snapshot(val rows: Map<String, String>) {
+        val domains = DomainBlocklistRepository.fromEntries(rows.values)
+    }
+
+    @Volatile private var cached: Snapshot? = null
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("CREATE TABLE sources (url TEXT PRIMARY KEY NOT NULL, domains TEXT NOT NULL)")
@@ -21,27 +25,22 @@ internal class BlocklistSources(
         error("Unsupported blocklist database upgrade")
 
     @Synchronized
-    fun urls(): List<String> = loadSources().keys.toList()
+    fun entries(): List<String> = loadSources().rows.keys.toList()
 
-    fun shouldBlock(host: String): Boolean = cached?.values?.any { it.shouldBlock(host) } == true
+    fun shouldBlock(host: String): Boolean = cached?.domains?.shouldBlock(host) == true
 
-    fun add(input: String, download: (String) -> String = BlocklistSource::download) {
-        val url = requireNotNull(BlocklistSource.url(input))
-        synchronized(this) { checkCanAdd(loadSources(), url) }
-        val domains = BlocklistSource.validatedDomains(download(url))
-        // A single source must fit in Android's SQLite cursor window when it is loaded.
-        require(domains.length <= MAX_SAVED_CHARS)
-        val index = DomainBlocklistRepository(domains)
-        synchronized(this) {
-            val before = loadSources()
-            checkCanAdd(before, url)
-            val row = ContentValues().apply {
-                put("url", url)
-                put("domains", domains)
-            }
-            writableDatabase.insertOrThrow("sources", null, row)
-            cached = before + (url to index)
+    @Synchronized
+    fun add(input: String) {
+        val domain = requireNotNull(BlocklistSource.domain(input))
+        val before = loadSources().rows
+        check(domain !in before)
+        val after = Snapshot(before + (domain to domain))
+        val row = ContentValues().apply {
+            put("url", domain)
+            put("domains", domain)
         }
+        writableDatabase.insertOrThrow("sources", null, row)
+        cached = after
     }
 
     fun canRemove(): Boolean = BlocklistSource.canRemove(
@@ -49,29 +48,23 @@ internal class BlocklistSources(
     )
 
     @Synchronized
-    fun remove(input: String) {
-        val url = requireNotNull(BlocklistSource.url(input))
-        val before = loadSources()
+    fun remove(entry: String) {
         check(canRemove())
-        if (url in before) {
-            writableDatabase.delete("sources", "url = ?", arrayOf(url))
-            cached = before - url
-        }
+        val before = loadSources().rows
+        if (entry !in before) return
+        val after = Snapshot(before - entry)
+        check(canRemove())
+        writableDatabase.delete("sources", "url = ?", arrayOf(entry))
+        cached = after
     }
 
-    private fun loadSources(): Map<String, DomainBlocklistRepository> = cached ?: buildMap {
+    private fun loadSources(): Snapshot = cached ?: Snapshot(buildMap {
         readableDatabase.query("sources", arrayOf("url", "domains"), null, null, null, null, "rowid").use {
-            while (it.moveToNext()) put(it.getString(0), DomainBlocklistRepository(it.getString(1)))
+            while (it.moveToNext()) put(it.getString(0), it.getString(1))
         }
-    }.also { cached = it }
-
-    private fun checkCanAdd(sources: Map<String, DomainBlocklistRepository>, url: String) {
-        check(url !in sources && sources.size < MAX_SOURCES)
-    }
+    }).also { cached = it }
 
     companion object {
-        const val MAX_SOURCES = 5
-        private const val MAX_SAVED_CHARS = BlocklistSource.MAX_DOWNLOAD_BYTES - 4_096
         private var instance: BlocklistSources? = null
 
         @Synchronized

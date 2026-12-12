@@ -13,29 +13,31 @@ class BlocklistSourcesTest {
     private val context: Context = InstrumentationRegistry.getInstrumentation().targetContext
     private val id = "blocklist-test-${UUID.randomUUID()}"
     private val state = ProtectionStateStore(context, id)
-    private val url = "https://raw.githubusercontent.com/owner/project/main/hosts"
-    private val viewer = "https://github.com/owner/project/blob/main/hosts"
+    private val domain = "example.com"
+    private val link = "https://www.example.com/path?query=1"
 
-    @Test fun savedSourcesCanOnlyBeRemovedAfterDeactivationAndPreserveOverlappingEntries() {
-        val other = "https://raw.githubusercontent.com/owner/project/main/domains.txt"
+    @Test fun savedSitesCanOnlyBeRemovedAfterDeactivationAndPreserveOverlappingEntries() {
+        val other = "sub.example.com"
         state.save(snapshot(ProtectionMode.PROTECTED))
         try {
             BlocklistSources(context, state, id).use { sources ->
-                sources.add(url) { "extra-one.example\nshared.example" }
-                sources.add(other) { "shared.example" }
-                assertTrue(sources.shouldBlock("sub.extra-one.example"))
+                sources.add(link)
+                sources.add(other)
+                assertTrue(sources.shouldBlock("other.example.com"))
+                assertFalse(sources.shouldBlock("elsewhere.example"))
                 for (mode in listOf(ProtectionMode.PROTECTED, ProtectionMode.WAITING,
                     ProtectionMode.READY_TO_DISABLE, ProtectionMode.PROTECTION_ERROR)) {
                     state.save(snapshot(mode))
-                    assertThrows(IllegalStateException::class.java) { sources.remove(viewer) }
+                    assertThrows(IllegalStateException::class.java) { sources.remove(domain) }
                 }
             }
             BlocklistSources(context, state, id).use { sources ->
-                assertEquals(setOf(url, other), sources.urls().toSet())
+                assertEquals(setOf(domain, other), sources.entries().toSet())
                 state.save(snapshot(ProtectionMode.DISABLED_MANUAL))
-                sources.remove(viewer)
-                assertFalse(sources.shouldBlock("extra-one.example"))
-                assertTrue(sources.shouldBlock("shared.example"))
+                sources.remove(domain)
+                assertFalse(sources.shouldBlock(domain))
+                assertTrue(sources.shouldBlock(other))
+                sources.remove("superlive.co")
                 assertTrue(DomainBlocklistRepository(context).shouldBlock("superlive.co"))
             }
         } finally {
@@ -44,18 +46,33 @@ class BlocklistSourcesTest {
         }
     }
 
-    @Test fun duplicateAndFailedImportsCannotReplaceExistingProtection() {
+    @Test fun duplicateAndInvalidLinksCannotReplaceExistingProtection() {
         try {
             BlocklistSources(context, state, id).use { sources ->
-                sources.add(url) { "original.example" }
-                assertThrows(IllegalStateException::class.java) {
-                    sources.add(viewer) { throw AssertionError("Duplicate import attempted a download") }
-                }
-                assertThrows(IllegalArgumentException::class.java) {
-                    sources.add("https://raw.githubusercontent.com/owner/project/main/other.txt") { "<html>" }
-                }
-                assertTrue(sources.shouldBlock("original.example"))
-                assertEquals(listOf(url), sources.urls())
+                sources.add(link)
+                assertThrows(IllegalStateException::class.java) { sources.add(domain) }
+                assertThrows(IllegalArgumentException::class.java) { sources.add("file:///secret.txt") }
+                assertTrue(sources.shouldBlock(domain))
+                assertEquals(listOf(domain), sources.entries())
+            }
+        } finally {
+            context.deleteDatabase(id)
+        }
+    }
+
+    @Test fun upgradingFromAnEarlierTestBuildPreservesExistingEntries() {
+        val previous = "https://raw.githubusercontent.com/owner/project/main/hosts"
+        try {
+            context.openOrCreateDatabase(id, Context.MODE_PRIVATE, null).use { db ->
+                db.execSQL("CREATE TABLE sources (url TEXT PRIMARY KEY NOT NULL, domains TEXT NOT NULL)")
+                db.execSQL("INSERT INTO sources VALUES (?, ?)", arrayOf(previous, "previous.example"))
+                db.version = 1
+            }
+            BlocklistSources(context, state, id).use { sources ->
+                assertEquals(listOf(previous), sources.entries())
+                sources.add(link)
+                assertTrue(sources.shouldBlock("previous.example"))
+                assertTrue(sources.shouldBlock(domain))
             }
         } finally {
             context.deleteDatabase(id)

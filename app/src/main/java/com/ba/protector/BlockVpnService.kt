@@ -79,8 +79,8 @@ class BlockVpnService : VpnService() {
             val generation = ++loadGeneration
             Thread({
                 val result = runCatching {
-                    runCatching { extraBlocklists.urls() }.onFailure {
-                        Log.w(TAG, "Unable to load extra blocklists", it)
+                    runCatching { extraBlocklists.entries() }.onFailure {
+                        Log.w(TAG, "Unable to load user-added blocked sites", it)
                     }
                     DomainBlocklistRepository(this).also {
                         check(!it.isEmpty()) { "Blocklist is empty." }

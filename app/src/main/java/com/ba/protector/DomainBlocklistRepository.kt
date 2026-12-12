@@ -26,6 +26,9 @@ class DomainBlocklistRepository private constructor(private val domains: PackedD
     internal companion object {
         private val separator = Regex("\\s+")
 
+        fun fromEntries(entries: Collection<String>): DomainBlocklistRepository =
+            DomainBlocklistRepository(parse(entries.asSequence().flatMap { it.lineSequence() }))
+
         private fun parse(lines: Sequence<String>): PackedDomainIndex = PackedDomainIndex.fromDomains(
             lines.flatMap { line ->
                 val fields = line.substringBefore('#').trim().split(separator)
