@@ -90,13 +90,13 @@ class AuxScreens(
             "Filtro para buscas do Google", Screen.SAFE_SEARCH)
         addSettingRow(R.id.settings_protection_group, "Sites adicionados ao bloqueio",
             "Domínios escolhidos por você", Screen.BLOCKLIST)
-        if (Build.VERSION.SDK_INT >= 24) addSettingRow(R.id.settings_protection_group,
+        if (Build.VERSION.SDK_INT >= 24) addSettingRow(R.id.settings_device_group,
             "VPN sempre ativa", "Configuração do Android", Screen.VPN)
         if (deviceAdmin != null) addSettingRow(R.id.settings_device_group,
             "Administrador do dispositivo", "Autorização opcional", Screen.ADMIN)
         if (!BuildConfig.DEVICE_ADMIN_PILOT) addSettingRow(R.id.settings_app_group,
             "Atualização do app", "Buscar ou instalar uma nova versão", Screen.UPDATES)
-        if (deviceAdmin == null) {
+        if (deviceAdmin == null && Build.VERSION.SDK_INT < 24) {
             activity.findViewById<View>(R.id.settings_device_heading).visibility = View.GONE
             activity.findViewById<View>(R.id.settings_device_group).visibility = View.GONE
         }

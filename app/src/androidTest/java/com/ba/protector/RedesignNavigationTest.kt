@@ -4,6 +4,7 @@ import android.content.Intent
 import android.view.View
 import android.widget.ImageButton
 import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
@@ -39,6 +40,16 @@ class RedesignNavigationTest {
                     activity.findViewById<View>(R.id.settings_panel).visibility)
                 assertEquals(View.GONE,
                     activity.findViewById<View>(R.id.reflection_content_panel).visibility)
+                val deviceGroup = activity.findViewById<LinearLayout>(R.id.settings_device_group)
+                assertTrue((0 until deviceGroup.childCount).any { index ->
+                    deviceGroup.getChildAt(index).findViewById<TextView>(R.id.settings_row_title)
+                        ?.text == "VPN sempre ativa"
+                })
+                val protectionGroup = activity.findViewById<LinearLayout>(R.id.settings_protection_group)
+                assertTrue((0 until protectionGroup.childCount).none { index ->
+                    protectionGroup.getChildAt(index).findViewById<TextView>(R.id.settings_row_title)
+                        ?.text == "VPN sempre ativa"
+                })
                 assertTrue(activity.findViewById<View>(R.id.reflection_message_card).parent ===
                     activity.findViewById<View>(R.id.reflection_content_panel))
                 assertTrue(activity.findViewById<View>(R.id.reflection_photos_card).parent ===

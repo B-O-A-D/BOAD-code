@@ -121,8 +121,10 @@
                 android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
                 <TextView style="@style/Boad.Eyebrow" android:layout_width="match_parent"
                     android:layout_height="wrap_content" android:text="SUA MENSAGEM" />
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp" android:padding="26dp"
+                <LinearLayout android:id="@+id/decision_message_card"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp" android:minHeight="320dp"
+                    android:padding="26dp" android:gravity="center_vertical"
                     android:orientation="vertical" android:background="@drawable/reflection_quote_card">
                     <TextView android:id="@+id/personal_message" android:layout_width="match_parent"
                         android:layout_height="wrap_content"

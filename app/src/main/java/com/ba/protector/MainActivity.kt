@@ -98,6 +98,15 @@ class MainActivity : Activity() {
                 insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
             insets
         }
+        findViewById<View>(R.id.main_scroll).addOnLayoutChangeListener { scroll, _, _, _, _, _, _, _, _ ->
+            if (scroll.height == 0) return@addOnLayoutChangeListener
+            val density = resources.displayMetrics.density
+            val desired = (scroll.height - (100 * density + 0.5f).toInt())
+                .coerceAtLeast((320 * density + 0.5f).toInt())
+            findViewById<View>(R.id.decision_message_card).apply {
+                if (minimumHeight != desired) minimumHeight = desired
+            }
+        }
         findViewById<Button>(R.id.choose_date).setOnClickListener { auxScreens.openDate(selectedDateMs) }
         findViewById<ImageButton>(R.id.main_back).setOnClickListener { navigateBack() }
         findViewById<ImageButton>(R.id.settings).setOnClickListener { auxScreens.openSettings() }
