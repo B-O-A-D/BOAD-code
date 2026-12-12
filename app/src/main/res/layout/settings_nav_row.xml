@@ -15,13 +15,6 @@
             android:layout_height="wrap_content" android:layout_marginTop="3dp"
             android:textSize="13sp" android:textColor="#60716B" />
     </LinearLayout>
-    <TextView android:id="@+id/settings_row_badge"
-        android:layout_width="wrap_content" android:layout_height="28dp"
-        android:paddingLeft="10dp" android:paddingRight="10dp"
-        android:layout_marginLeft="8dp" android:gravity="center"
-        android:background="@drawable/chip_amber"
-        android:text="NOVA" android:textSize="11sp" android:textColor="#9F5D16"
-        android:fontFamily="sans-medium" android:visibility="gone" />
     <TextView android:layout_width="20dp" android:layout_height="wrap_content"
         android:text="›" android:gravity="center" android:textSize="24sp"
         android:textColor="#60716B" android:importantForAccessibility="no" />

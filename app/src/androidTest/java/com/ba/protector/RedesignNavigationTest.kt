@@ -39,6 +39,12 @@ class RedesignNavigationTest {
                     activity.findViewById<View>(R.id.settings_panel).visibility)
                 assertEquals(View.GONE,
                     activity.findViewById<View>(R.id.reflection_content_panel).visibility)
+                assertEquals(View.VISIBLE,
+                    activity.findViewById<View>(R.id.update_section_card).visibility)
+                val updateCard = activity.findViewById<LinearLayout>(R.id.update_section_card)
+                assertTrue(updateCard.parent === activity.findViewById<View>(R.id.settings_panel))
+                assertTrue(updateCard.indexOfChild(activity.findViewById<View>(R.id.update_status)) >
+                    updateCard.indexOfChild(activity.findViewById<View>(R.id.update_action)))
                 assertTrue(activity.findViewById<View>(R.id.reflection_message_card).parent ===
                     activity.findViewById<View>(R.id.reflection_content_panel))
                 assertTrue(activity.findViewById<View>(R.id.reflection_photos_card).parent ===
