@@ -2,7 +2,7 @@ package com.ba.protector
 
 import android.os.SystemClock
 
-const val WAIT_DURATION_MS: Long = 20 * 60 * 1000
+val WAIT_DURATION_MS: Long = BuildConfig.WAIT_DURATION_MS
 
 class DeactivationController(
     private val loadSnapshot: () -> ProtectionSnapshot,

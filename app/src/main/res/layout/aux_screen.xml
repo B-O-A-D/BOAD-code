@@ -170,6 +170,7 @@
                     android:layout_height="wrap_content" android:layout_marginTop="17dp"
                     android:textColor="#60716B" android:textSize="13sp" android:lineSpacingExtra="2dp"
                     android:text="Este filtro atua nas buscas do Google que passam pela VPN do app." />
+                <include layout="@layout/blocklist_sources_card" />
             </LinearLayout>
 
             <LinearLayout android:id="@+id/message_editor_panel" android:layout_width="match_parent"

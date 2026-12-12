@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="8dp"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/blocklist_source_link"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="middle"
+        android:maxLines="2"
+        android:textColor="#1B332E"
+        android:textSize="14sp" />
+
+    <Button
+        android:id="@+id/blocklist_source_remove"
+        style="@style/Boad.Action"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:background="@android:color/transparent"
+        android:text="@string/blocklist_source_remove"
+        android:textColor="@color/blocklist_source_action_color" />
+</LinearLayout>

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="16dp"
+    android:background="@drawable/card_outline"
+    android:orientation="vertical"
+    android:padding="18dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="sans-medium"
+        android:text="@string/blocklist_sources_title"
+        android:textColor="#1B332E"
+        android:textSize="17sp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/blocklist_sources_description"
+        android:textColor="#60716B"
+        android:textSize="14sp" />
+
+    <EditText
+        android:id="@+id/blocklist_source_url"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:hint="@string/blocklist_source_url_hint"
+        android:inputType="textUri"
+        android:maxLength="2048"
+        android:singleLine="true" />
+
+    <Button
+        android:id="@+id/blocklist_source_add"
+        style="@style/Boad.Action"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:background="@drawable/button_outline"
+        android:text="@string/blocklist_source_add"
+        android:textColor="#236A52" />
+
+    <TextView
+        android:id="@+id/blocklist_source_message"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:accessibilityLiveRegion="polite"
+        android:textColor="#60716B"
+        android:textSize="14sp"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/blocklist_source_removal_hint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="@string/blocklist_source_removal_hint"
+        android:textColor="#60716B"
+        android:textSize="14sp"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/blocklist_source_rows"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical" />
+</LinearLayout>

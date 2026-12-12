@@ -29,6 +29,7 @@ class BlockVpnService : VpnService() {
 
     @Volatile private var session: Session? = null
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val extraBlocklists by lazy { BlocklistSources.get(this) }
     private var loadingBlocklist = false
     private var loadGeneration = 0
     private var destroyed = false
@@ -78,6 +79,9 @@ class BlockVpnService : VpnService() {
             val generation = ++loadGeneration
             Thread({
                 val result = runCatching {
+                    runCatching { extraBlocklists.entries() }.onFailure {
+                        Log.w(TAG, "Unable to load user-added blocked sites", it)
+                    }
                     DomainBlocklistRepository(this).also {
                         check(!it.isEmpty()) { "Blocklist is empty." }
                     }
@@ -118,7 +122,10 @@ class BlockVpnService : VpnService() {
             .setBlocking(false)
             .establish() ?: error("VPN interface could not be established.")
         val activeSession = Session(tunnel, resolver)
-        activeSession.queries = DnsQueryDispatcher(repository::shouldBlock, resolver::resolve) { query, response ->
+        activeSession.queries = DnsQueryDispatcher(
+            { host -> repository.shouldBlock(host) || extraBlocklists.shouldBlock(host) },
+            resolver::resolve,
+        ) { query, response ->
             writeDnsResponse(activeSession, repository, query, response)
         }
         session = activeSession

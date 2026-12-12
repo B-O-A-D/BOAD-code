@@ -27,7 +27,11 @@ android {
     }
 
     buildTypes {
+        getByName("debug") {
+            buildConfigField("long", "WAIT_DURATION_MS", "20_000L")
+        }
         release {
+            buildConfigField("long", "WAIT_DURATION_MS", "1_200_000L")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

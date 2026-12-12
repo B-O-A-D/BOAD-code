@@ -7,6 +7,12 @@ import org.junit.Test
 
 class DeactivationControllerTest {
     @Test
+    fun waitDurationMatchesBuildType() {
+        val expected = if (BuildConfig.BUILD_TYPE == "debug") 20_000L else 1_200_000L
+        assertEquals(expected, WAIT_DURATION_MS)
+    }
+
+    @Test
     fun requestPersistsWaitingWithMonotonicStartAndPersonalMessage() {
         val fixture = Fixture()
 
@@ -40,27 +46,27 @@ class DeactivationControllerTest {
     }
 
     @Test
-    fun oneMillisecondBeforeTwentyMinutesKeepsWaiting() {
+    fun oneMillisecondBeforeConfiguredWaitKeepsWaiting() {
         val fixture = Fixture()
         fixture.controller.request()
 
-        val result = fixture.controller.completeWait(50_000L + 20 * 60 * 1000L - 1L)
+        val result = fixture.controller.completeWait(50_000L + WAIT_DURATION_MS - 1L)
 
         assertEquals(ProtectionMode.WAITING, result.mode)
-        assertEquals(1L, fixture.controller.remainingWaitMs(50_000L + 20 * 60 * 1000L - 1L))
+        assertEquals(1L, fixture.controller.remainingWaitMs(50_000L + WAIT_DURATION_MS - 1L))
     }
 
     @Test
-    fun exactlyTwentyMinutesMakesReadyWithoutDisablingProtection() {
+    fun exactlyConfiguredWaitMakesReadyWithoutDisablingProtection() {
         val fixture = Fixture()
         fixture.controller.request()
 
-        val result = fixture.controller.completeWait(50_000L + 20 * 60 * 1000L)
+        val result = fixture.controller.completeWait(50_000L + WAIT_DURATION_MS)
 
         assertEquals(ProtectionMode.READY_TO_DISABLE, result.mode)
         assertNull(result.disableUntilEpochMs)
         assertEquals(result, fixture.saved)
-        assertEquals(0L, fixture.controller.remainingWaitMs(1_250_001L))
+        assertEquals(0L, fixture.controller.remainingWaitMs(50_000L + WAIT_DURATION_MS + 1L))
     }
 
     @Test
@@ -180,7 +186,7 @@ class DeactivationControllerTest {
 
         fun makeReady() {
             controller.request()
-            controller.completeWait(1_250_000L)
+            controller.completeWait(50_000L + WAIT_DURATION_MS)
         }
     }
 }
