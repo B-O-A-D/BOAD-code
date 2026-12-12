@@ -30,4 +30,18 @@
     <string name="device_admin_authorize">Autorizar administrador</string>
     <string name="device_admin_explanation">Com sua autorização, o Android pode ocultar o botão “Parar” do B.O.A.D. na lista de apps ativos.</string>
     <string name="device_admin_unavailable">O Android não abriu a tela de autorização de administrador.</string>
+    <string name="blocklist_sources_title">Fontes extras de bloqueio</string>
+    <string name="blocklist_sources_description">A lista original é fixa. Adicione até 5 arquivos públicos de domínios ou hosts do GitHub.</string>
+    <string name="blocklist_source_url_hint">Link do arquivo no GitHub</string>
+    <string name="blocklist_source_add">Adicionar fonte</string>
+    <string name="blocklist_source_loading">Aguarde…</string>
+    <string name="blocklist_source_added">Fonte adicionada.</string>
+    <string name="blocklist_source_removed">Fonte removida.</string>
+    <string name="blocklist_source_load_failed">Não foi possível carregar as fontes extras.</string>
+    <string name="blocklist_source_add_failed">Confira o link e o formato da lista. O arquivo precisa ser público, ter até 2 MB e ainda não estar na lista.</string>
+    <string name="blocklist_source_remove_failed">A remoção requer que a proteção esteja desativada.</string>
+    <string name="blocklist_source_removal_hint">Para remover uma fonte que você adicionou, conclua a desativação da proteção.</string>
+    <string name="blocklist_source_remove_title">Remover esta fonte?</string>
+    <string name="blocklist_source_remove">Remover</string>
+    <string name="blocklist_source_remove_named">Remover fonte %1$s</string>
 </resources>
