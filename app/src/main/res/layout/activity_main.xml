@@ -22,6 +22,11 @@
             android:layout_weight="1" android:layout_marginLeft="12dp"
             android:text="B.O.A.D" android:textSize="21sp" android:textStyle="bold"
             android:textColor="#1B332E" />
+        <ImageButton android:id="@+id/reflection" android:layout_width="48dp"
+            android:layout_height="48dp" android:layout_marginEnd="8dp"
+            android:background="@drawable/settings_circle"
+            android:src="@drawable/reflection_heart" android:padding="13dp"
+            android:contentDescription="@string/reflection_title" />
         <FrameLayout android:layout_width="48dp" android:layout_height="48dp">
             <ImageButton android:id="@+id/settings" android:layout_width="match_parent"
                 android:layout_height="match_parent" android:background="@drawable/settings_circle"
@@ -297,7 +302,7 @@
 
     <LinearLayout android:id="@+id/action_area" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:orientation="vertical"
-        android:paddingBottom="68dp">
+        android:paddingBottom="18dp">
         <TextView android:id="@+id/action_error" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:visibility="gone"
             android:layout_marginBottom="10dp" android:textSize="14sp"

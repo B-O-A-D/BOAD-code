@@ -15,6 +15,8 @@ import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
+import android.window.OnBackInvokedCallback
+import android.window.OnBackInvokedDispatcher
 import java.text.DateFormat
 import java.util.Locale
 import java.util.Date
@@ -25,6 +27,7 @@ class MainActivity : Activity() {
     private lateinit var auxScreens: AuxScreens
     private lateinit var appealPhotosUi: AppealPhotosUi
     private var updates: AppUpdateUi? = null
+    private var backCallback: OnBackInvokedCallback? = null
     private val appealPhotoStore by lazy { AppealPhotoStore(this) }
     private var appealPhotoProgress = AppealPhotoProgress()
     private var appealPhotoDialog: AppealPhotoDialog? = null
@@ -73,6 +76,14 @@ class MainActivity : Activity() {
                 selectedDateMs = date
                 render(store.load())
             }, savedInstanceState)
+        if (Build.VERSION.SDK_INT >= 33) {
+            backCallback = OnBackInvokedCallback {
+                if (!auxScreens.back()) finish()
+            }.also {
+                onBackInvokedDispatcher.registerOnBackInvokedCallback(
+                    OnBackInvokedDispatcher.PRIORITY_DEFAULT, it)
+            }
+        }
         appealPhotosUi = AppealPhotosUi(this)
         if (BuildConfig.DEVICE_ADMIN_PILOT) {
             findViewById<View>(R.id.update_section_card).visibility = View.GONE
@@ -89,6 +100,7 @@ class MainActivity : Activity() {
         }
         findViewById<Button>(R.id.choose_date).setOnClickListener { auxScreens.openDate(selectedDateMs) }
         findViewById<ImageButton>(R.id.settings).setOnClickListener { auxScreens.openSettings() }
+        findViewById<ImageButton>(R.id.reflection).setOnClickListener { auxScreens.openReflection() }
         findViewById<View>(R.id.manual_option).setOnClickListener {
             selectedDateOption = false
             render(store.load())
@@ -114,7 +126,11 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        if (Build.VERSION.SDK_INT >= 33) backCallback?.let {
+            onBackInvokedDispatcher.unregisterOnBackInvokedCallback(it)
+        }
         updates?.destroy()
+        auxScreens.destroy()
         appealPhotoDialog?.dismiss()
         appealPhotoDialog = null
         super.onDestroy()
@@ -249,6 +265,7 @@ class MainActivity : Activity() {
         primary.isEnabled = !starting && pendingPhoto == null
         secondary.isEnabled = !starting && pendingPhoto == null
         findViewById<ImageButton>(R.id.settings).isEnabled = pendingPhoto == null
+        findViewById<ImageButton>(R.id.reflection).isEnabled = pendingPhoto == null
         secondary.visibility = View.GONE
         hint.visibility = View.GONE
         primary.setBackgroundResource(R.drawable.button_fill)
