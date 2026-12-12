@@ -48,6 +48,15 @@
         </FrameLayout>
     </LinearLayout>
 
+    <LinearLayout android:id="@+id/decision_step_progress"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="12dp" android:gravity="center"
+        android:orientation="horizontal" android:visibility="gone" />
+    <TextView android:id="@+id/decision_message_label" style="@style/Boad.Eyebrow"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="14dp" android:text="SUA MENSAGEM"
+        android:visibility="gone" />
+
     <ScrollView android:id="@+id/main_scroll" android:layout_width="match_parent"
         android:layout_height="0dp" android:layout_weight="1"
         android:fillViewport="true" android:scrollbars="none">
@@ -120,11 +129,8 @@
             <LinearLayout android:id="@+id/reflection_panel" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:orientation="vertical"
                 android:gravity="center_vertical" android:visibility="gone">
-                <TextView style="@style/Boad.Eyebrow" android:layout_width="match_parent"
-                    android:layout_height="wrap_content" android:text="SUA MENSAGEM" />
                 <LinearLayout android:id="@+id/decision_message_card"
                     android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
                     android:padding="26dp" android:gravity="center_vertical"
                     android:orientation="vertical" android:background="@drawable/reflection_quote_card">
                     <TextView android:id="@+id/personal_message" android:layout_width="match_parent"

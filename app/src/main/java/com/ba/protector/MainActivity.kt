@@ -14,6 +14,7 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
@@ -255,6 +256,15 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.active_panel).visibility = if (!starting && mode == ProtectionMode.PROTECTED) View.VISIBLE else View.GONE
         findViewById<View>(R.id.wait_panel).visibility = if (!starting && mode == ProtectionMode.WAITING) View.VISIBLE else View.GONE
         findViewById<View>(R.id.reflection_panel).visibility = if (ready && !messageAccepted) View.VISIBLE else View.GONE
+        val showDecision = ready && !messageAccepted
+        findViewById<View>(R.id.decision_step_progress).visibility =
+            if (showDecision && pendingPhoto == null) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.decision_message_label).visibility =
+            if (showDecision && pendingPhoto == null) View.VISIBLE else View.GONE
+        if (showDecision && pendingPhoto == null) ReflectionStageIndicator.render(
+            findViewById<LinearLayout>(R.id.decision_step_progress),
+            ReflectionStages(photos.size, appealPhotoProgress.viewed.coerceIn(0, photos.size)),
+        )
         findViewById<View>(R.id.duration_panel).visibility = if (ready && messageAccepted) View.VISIBLE else View.GONE
         findViewById<View>(R.id.disabled_panel).visibility = if (disabled) View.VISIBLE else View.GONE
         findViewById<View>(R.id.setup_panel).visibility = if (setup) View.VISIBLE else View.GONE

@@ -10,6 +10,7 @@ import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 
 class AppealPhotoDialog(
@@ -85,6 +86,10 @@ class AppealPhotoDialog(
     }
 
     private fun render() {
+        ReflectionStageIndicator.render(
+            dialog.findViewById<LinearLayout>(R.id.appeal_photo_progress),
+            ReflectionStages(photos.size, index),
+        )
         dialog.findViewById<TextView>(R.id.appeal_photo_counter).text = "FOTO ${index + 1} DE ${photos.size}"
         dialog.findViewById<ImageView>(R.id.appeal_photo_image).apply {
             setImageBitmap(PhotoBitmapLoader.decode(photos[index].file, 720))
