@@ -101,9 +101,8 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.main_scroll).addOnLayoutChangeListener { scroll, _, _, _, _, _, _, _, _ ->
             if (scroll.height == 0) return@addOnLayoutChangeListener
             val density = resources.displayMetrics.density
-            val desired = (scroll.height - (100 * density + 0.5f).toInt())
-                .coerceAtLeast((320 * density + 0.5f).toInt())
-            findViewById<View>(R.id.decision_message_card).apply {
+            val desired = (scroll.height - (32 * density + 0.5f).toInt()).coerceAtLeast(0)
+            findViewById<View>(R.id.reflection_panel).apply {
                 if (minimumHeight != desired) minimumHeight = desired
             }
         }
