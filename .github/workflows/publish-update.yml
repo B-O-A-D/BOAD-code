@@ -102,7 +102,7 @@ jobs:
               }
           }
           GRADLE
-          bash ./gradlew clean test assembleRelease --no-daemon \
+          bash ./gradlew clean testDebugUnitTest testReleaseUnitTest assembleRelease --no-daemon \
             --init-script "$init_script" \
             -PboadVersionName="$VERSION_NAME" -PboadVersionCode="$VERSION_CODE"
 
