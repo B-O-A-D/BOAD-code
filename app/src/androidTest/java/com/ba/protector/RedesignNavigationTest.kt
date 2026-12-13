@@ -116,10 +116,11 @@ class RedesignNavigationTest {
                 assertEquals(View.GONE,
                     activity.findViewById<View>(R.id.reflection_content_panel).visibility)
                 val deviceGroup = activity.findViewById<LinearLayout>(R.id.settings_device_group)
-                assertTrue((0 until deviceGroup.childCount).any { index ->
+                val showsAlwaysOn = (0 until deviceGroup.childCount).any { index ->
                     deviceGroup.getChildAt(index).findViewById<TextView>(R.id.settings_row_title)
                         ?.text == "VPN sempre ativa"
-                })
+                }
+                assertEquals(!BuildConfig.SIDE_BY_SIDE_TEST, showsAlwaysOn)
                 val protectionGroup = activity.findViewById<LinearLayout>(R.id.settings_protection_group)
                 assertTrue((0 until protectionGroup.childCount).none { index ->
                     protectionGroup.getChildAt(index).findViewById<TextView>(R.id.settings_row_title)

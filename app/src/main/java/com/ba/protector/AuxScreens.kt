@@ -58,7 +58,7 @@ class AuxScreens(
     private val locale = Locale.forLanguageTag("pt-BR")
     private val blocklistSources = BlocklistSourcesSettings(activity)
     private var reflectionPreview: ReflectionFlowOverlay? = null
-    private val deviceAdmin = if (Build.VERSION.SDK_INT >= 33 &&
+    private val deviceAdmin = if (!BuildConfig.SIDE_BY_SIDE_TEST && Build.VERSION.SDK_INT >= 33 &&
         activity.packageManager.hasSystemFeature(PackageManager.FEATURE_DEVICE_ADMIN)
     ) {
         ComponentName(activity, PilotDeviceAdminReceiver::class.java)
@@ -90,17 +90,17 @@ class AuxScreens(
             "Filtro para buscas do Google", Screen.SAFE_SEARCH)
         addSettingRow(R.id.settings_protection_group, "Sites adicionados ao bloqueio",
             "Domínios escolhidos por você", Screen.BLOCKLIST)
-        if (Build.VERSION.SDK_INT >= 24) addSettingRow(R.id.settings_device_group,
+        if (Build.VERSION.SDK_INT >= 24 && !BuildConfig.SIDE_BY_SIDE_TEST) addSettingRow(R.id.settings_device_group,
             "VPN sempre ativa", "Configuração do Android", Screen.VPN)
         if (deviceAdmin != null) addSettingRow(R.id.settings_device_group,
             "Administrador do dispositivo", "Autorização opcional", Screen.ADMIN)
-        if (!BuildConfig.DEVICE_ADMIN_PILOT) addSettingRow(R.id.settings_app_group,
+        if (!BuildConfig.DEVICE_ADMIN_PILOT && !BuildConfig.SIDE_BY_SIDE_TEST) addSettingRow(R.id.settings_app_group,
             "Atualização do app", "Buscar ou instalar uma nova versão", Screen.UPDATES)
-        if (deviceAdmin == null && Build.VERSION.SDK_INT < 24) {
+        if (BuildConfig.SIDE_BY_SIDE_TEST || (deviceAdmin == null && Build.VERSION.SDK_INT < 24)) {
             activity.findViewById<View>(R.id.settings_device_heading).visibility = View.GONE
             activity.findViewById<View>(R.id.settings_device_group).visibility = View.GONE
         }
-        if (BuildConfig.DEVICE_ADMIN_PILOT) {
+        if (BuildConfig.DEVICE_ADMIN_PILOT || BuildConfig.SIDE_BY_SIDE_TEST) {
             activity.findViewById<View>(R.id.settings_app_heading).visibility = View.GONE
             activity.findViewById<View>(R.id.settings_app_group).visibility = View.GONE
         }
@@ -113,7 +113,7 @@ class AuxScreens(
             }
         }
         activity.findViewById<View>(R.id.always_on_settings).visibility =
-            if (Build.VERSION.SDK_INT >= 24) View.VISIBLE else View.GONE
+            if (Build.VERSION.SDK_INT >= 24 && !BuildConfig.SIDE_BY_SIDE_TEST) View.VISIBLE else View.GONE
         activity.findViewById<Switch>(R.id.safe_search_switch).setOnClickListener { toggleSafeSearch() }
         activity.findViewById<Button>(R.id.safe_search_confirm).setOnClickListener { confirmSafeSearch() }
         activity.findViewById<Button>(R.id.safe_search_cancel).setOnClickListener {
