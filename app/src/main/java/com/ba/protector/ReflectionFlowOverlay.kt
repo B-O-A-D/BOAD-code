@@ -3,6 +3,7 @@ package com.ba.protector
 import android.app.Activity
 import android.app.Dialog
 import android.net.Uri
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
@@ -106,18 +107,28 @@ class ReflectionFlowOverlay(
         if (onMessage) {
             view.findViewById<TextView>(R.id.reflection_flow_message).text = message
         } else {
+            val photoIndex = index
+            val bitmap = PhotoBitmapLoader.decode(photos[photoIndex].file, 720)
             view.findViewById<ImageView>(R.id.reflection_flow_photo).apply {
-                setImageBitmap(PhotoBitmapLoader.decode(photos[index].file, 720))
-                contentDescription = "Foto pessoal ${index + 1} de ${photos.size}. Toque para ampliar"
+                setImageBitmap(bitmap)
+                contentDescription = "Foto pessoal ${photoIndex + 1} de ${photos.size}. Toque para ampliar"
             }
             val frame = view.findViewById<FrameLayout>(R.id.reflection_flow_photo_frame)
             frame.post {
-                if (!isShowing || index == photos.size) return@post
+                if (!isShowing || index != photoIndex) return@post
+                val panelWidth = view.findViewById<View>(R.id.reflection_flow_photo_panel).width
                 val contentHeight = view.findViewById<View>(R.id.reflection_flow_content).height
-                val available = (contentHeight - dp(72)).coerceAtLeast(dp(120))
-                val desired = minOf(frame.width, available)
-                if (frame.layoutParams.height != desired) {
-                    frame.layoutParams = frame.layoutParams.apply { height = desired }
+                val captionHeight = view.findViewById<View>(R.id.reflection_flow_photo_caption).height
+                val maxHeight = (contentHeight - captionHeight - dp(38)).coerceAtLeast(1)
+                if (panelWidth <= 0) return@post
+                val size = bitmap?.let { PhotoFrameSize.fit(it.width, it.height, panelWidth, maxHeight) }
+                    ?: PhotoFrameSize(panelWidth, minOf(panelWidth, maxHeight))
+                val params = frame.layoutParams as LinearLayout.LayoutParams
+                if (params.width != size.width || params.height != size.height) {
+                    params.width = size.width
+                    params.height = size.height
+                    params.gravity = Gravity.CENTER_HORIZONTAL
+                    frame.layoutParams = params
                 }
             }
         }

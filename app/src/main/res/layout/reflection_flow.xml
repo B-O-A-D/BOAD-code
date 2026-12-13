@@ -38,13 +38,14 @@
             android:orientation="vertical">
             <FrameLayout android:id="@+id/reflection_flow_photo_frame"
                 android:layout_width="match_parent" android:layout_height="280dp"
+                android:layout_gravity="center_horizontal"
                 android:background="@drawable/reflection_photo_frame"
                 android:clipToOutline="true">
                 <ImageView android:id="@+id/reflection_flow_photo"
                     android:layout_width="match_parent" android:layout_height="match_parent"
                     android:scaleType="fitCenter" android:contentDescription="Foto pessoal" />
             </FrameLayout>
-            <TextView style="@style/Boad.Body"
+            <TextView android:id="@+id/reflection_flow_photo_caption" style="@style/Boad.Body"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="14dp" android:text="Olhe com calma."
                 android:textSize="13sp" />
