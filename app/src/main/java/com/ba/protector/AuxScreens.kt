@@ -57,7 +57,7 @@ class AuxScreens(
     private var editorError = false
     private val locale = Locale.forLanguageTag("pt-BR")
     private val blocklistSources = BlocklistSourcesSettings(activity)
-    private var reflectionPreview: AppealPhotoDialog? = null
+    private var reflectionPreview: ReflectionFlowOverlay? = null
     private val deviceAdmin = if (Build.VERSION.SDK_INT >= 33 &&
         activity.packageManager.hasSystemFeature(PackageManager.FEATURE_DEVICE_ADMIN)
     ) {
@@ -175,6 +175,11 @@ class AuxScreens(
     }
 
     fun back(): Boolean {
+        if (reflectionPreview?.isShowing == true) {
+            reflectionPreview?.dismiss()
+            reflectionPreview = null
+            return true
+        }
         when (screen) {
             Screen.MAIN -> return false
             Screen.SETTINGS, Screen.REFLECTION, Screen.DATE -> screen = Screen.MAIN
@@ -394,26 +399,12 @@ class AuxScreens(
 
     private fun previewReflection() {
         val photos = AppealPhotoStore(activity).photos()
-        if (photos.isEmpty()) {
-            showPreviewMessage()
-            return
-        }
-        reflectionPreview = AppealPhotoDialog(activity, photos, 0,
+        reflectionPreview = ReflectionFlowOverlay(activity, photos, store.load().message, 0,
+            preview = true,
             onViewed = {},
-            onComplete = {
-                reflectionPreview = null
-                showPreviewMessage()
-            },
+            onComplete = { reflectionPreview = null },
             onKeepProtection = { reflectionPreview = null },
         ).also { it.show() }
-    }
-
-    private fun showPreviewMessage() {
-        AlertDialog.Builder(activity)
-            .setTitle("Sua mensagem pessoal")
-            .setMessage(store.load().message)
-            .setPositiveButton("Fechar", null)
-            .show()
     }
 
     private fun toggleSafeSearch() {

@@ -14,7 +14,6 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.ImageView
-import android.widget.LinearLayout
 import android.widget.TextView
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
@@ -31,7 +30,7 @@ class MainActivity : Activity() {
     private var backCallback: OnBackInvokedCallback? = null
     private val appealPhotoStore by lazy { AppealPhotoStore(this) }
     private var appealPhotoProgress = AppealPhotoProgress()
-    private var appealPhotoDialog: AppealPhotoDialog? = null
+    private var reflectionFlow: ReflectionFlowOverlay? = null
     private val handler = Handler(Looper.getMainLooper())
     private var consentPending = false
     private var startPending = false
@@ -99,14 +98,6 @@ class MainActivity : Activity() {
                 insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
             insets
         }
-        findViewById<View>(R.id.main_scroll).addOnLayoutChangeListener { scroll, _, _, _, _, _, _, _, _ ->
-            if (scroll.height == 0) return@addOnLayoutChangeListener
-            val density = resources.displayMetrics.density
-            val desired = (scroll.height - (32 * density + 0.5f).toInt()).coerceAtLeast(0)
-            findViewById<View>(R.id.reflection_panel).apply {
-                if (minimumHeight != desired) minimumHeight = desired
-            }
-        }
         findViewById<Button>(R.id.choose_date).setOnClickListener { auxScreens.openDate(selectedDateMs) }
         findViewById<ImageButton>(R.id.main_back).setOnClickListener { navigateBack() }
         findViewById<ImageButton>(R.id.settings).setOnClickListener { auxScreens.openSettings() }
@@ -141,8 +132,8 @@ class MainActivity : Activity() {
         }
         updates?.destroy()
         auxScreens.destroy()
-        appealPhotoDialog?.dismiss()
-        appealPhotoDialog = null
+        reflectionFlow?.dismiss()
+        reflectionFlow = null
         super.onDestroy()
     }
 
@@ -165,8 +156,11 @@ class MainActivity : Activity() {
     }
 
     private fun navigateBack(): Boolean {
+        if (reflectionFlow?.isShowing == true) {
+            reflectionFlow?.keepProtection()
+            return true
+        }
         if (auxScreens.back()) return true
-        if (appealPhotoDialog?.isShowing == true) return true
         val mode = ProtectionUiPolicy.visibleMode(
             store.load().mode, vpnRunning(), BlockVpnService.alwaysOnActive)
         when (mode) {
@@ -240,31 +234,18 @@ class MainActivity : Activity() {
         if (!ready) {
             messageAccepted = false
             appealPhotoProgress = AppealPhotoProgress()
-            appealPhotoDialog?.dismiss()
-            appealPhotoDialog = null
+            reflectionFlow?.dismiss()
+            reflectionFlow = null
         }
         val photos = if (ready) appealPhotoStore.photos() else emptyList()
-        val pendingPhoto = if (ready) appealPhotoProgress.currentIndex(photos.size) else null
-        if (pendingPhoto != null) {
-            messageAccepted = false
-        }
-        renderMainHeader(mode, starting, pendingPhoto != null)
+        val showDecision = ready && !messageAccepted
+        renderMainHeader(mode, starting, showDecision)
         auxScreens.render(snapshot.copy(mode = mode))
         val setup = !starting && mode == ProtectionMode.SETUP_REQUIRED
         val disabled = !starting && mode in setOf(ProtectionMode.DISABLED_MANUAL, ProtectionMode.DISABLED_UNTIL)
         val generic = starting || mode == ProtectionMode.PROTECTION_ERROR
         findViewById<View>(R.id.active_panel).visibility = if (!starting && mode == ProtectionMode.PROTECTED) View.VISIBLE else View.GONE
         findViewById<View>(R.id.wait_panel).visibility = if (!starting && mode == ProtectionMode.WAITING) View.VISIBLE else View.GONE
-        findViewById<View>(R.id.reflection_panel).visibility = if (ready && !messageAccepted) View.VISIBLE else View.GONE
-        val showDecision = ready && !messageAccepted
-        findViewById<View>(R.id.decision_step_progress).visibility =
-            if (showDecision && pendingPhoto == null) View.VISIBLE else View.GONE
-        findViewById<View>(R.id.decision_message_label).visibility =
-            if (showDecision && pendingPhoto == null) View.VISIBLE else View.GONE
-        if (showDecision && pendingPhoto == null) ReflectionStageIndicator.render(
-            findViewById<LinearLayout>(R.id.decision_step_progress),
-            ReflectionStages(photos.size, appealPhotoProgress.viewed.coerceIn(0, photos.size)),
-        )
         findViewById<View>(R.id.duration_panel).visibility = if (ready && messageAccepted) View.VISIBLE else View.GONE
         findViewById<View>(R.id.disabled_panel).visibility = if (disabled) View.VISIBLE else View.GONE
         findViewById<View>(R.id.setup_panel).visibility = if (setup) View.VISIBLE else View.GONE
@@ -278,7 +259,6 @@ class MainActivity : Activity() {
         val remaining = controller.remainingWaitMs(SystemClock.elapsedRealtime())
         countdown.timeText = ProtectionUiPolicy.countdown(remaining)
         countdown.fraction = 1f - remaining.toFloat() / WAIT_DURATION_MS
-        findViewById<TextView>(R.id.personal_message).text = snapshot.message
         findViewById<View>(R.id.manual_option).apply {
             setBackgroundResource(if (selectedDateOption) R.drawable.option_unselected else R.drawable.option_selected)
             isSelected = !selectedDateOption
@@ -300,10 +280,10 @@ class MainActivity : Activity() {
         val secondary = findViewById<Button>(R.id.secondary_action)
         val hint = findViewById<TextView>(R.id.action_hint)
         primary.visibility = View.VISIBLE
-        primary.isEnabled = !starting && pendingPhoto == null
-        secondary.isEnabled = !starting && pendingPhoto == null
-        findViewById<ImageButton>(R.id.settings).isEnabled = pendingPhoto == null
-        findViewById<ImageButton>(R.id.reflection).isEnabled = pendingPhoto == null
+        primary.isEnabled = !starting && !showDecision
+        secondary.isEnabled = !starting && !showDecision
+        findViewById<ImageButton>(R.id.settings).isEnabled = !showDecision
+        findViewById<ImageButton>(R.id.reflection).isEnabled = !showDecision
         secondary.visibility = View.GONE
         hint.visibility = View.GONE
         primary.setBackgroundResource(R.drawable.button_fill)
@@ -374,10 +354,10 @@ class MainActivity : Activity() {
                 primary.setOnClickListener { beginActivation() }
             }
         }
-        if (pendingPhoto != null && auxScreens.isMain) showAppealPhotoDialog(photos, pendingPhoto)
+        if (showDecision && auxScreens.isMain) showReflectionFlow(photos, snapshot.message)
     }
 
-    private fun renderMainHeader(mode: ProtectionMode, starting: Boolean, photoPending: Boolean) {
+    private fun renderMainHeader(mode: ProtectionMode, starting: Boolean, decisionPending: Boolean) {
         val title = if (starting) null else when (mode) {
             ProtectionMode.WAITING -> "Pausa de reflexão"
             ProtectionMode.READY_TO_DISABLE ->
@@ -387,7 +367,7 @@ class MainActivity : Activity() {
         val inFlow = title != null
         findViewById<View>(R.id.main_back).apply {
             visibility = if (inFlow) View.VISIBLE else View.GONE
-            isEnabled = !photoPending
+            isEnabled = !decisionPending
         }
         findViewById<TextView>(R.id.main_header_title).apply {
             text = title
@@ -401,16 +381,19 @@ class MainActivity : Activity() {
             if (inFlow) View.GONE else View.VISIBLE
     }
 
-    private fun showAppealPhotoDialog(photos: List<AppealPhotoStore.Photo>, index: Int) {
-        if (appealPhotoDialog?.isShowing == true || isFinishing || isDestroyed) return
-        appealPhotoDialog = AppealPhotoDialog(this, photos, index,
+    private fun showReflectionFlow(photos: List<AppealPhotoStore.Photo>, message: String) {
+        if (reflectionFlow?.isShowing == true || isFinishing || isDestroyed) return
+        reflectionFlow = ReflectionFlowOverlay(this, photos, message,
+            appealPhotoProgress.viewed.coerceIn(0, photos.size), preview = false,
             onViewed = { appealPhotoProgress = appealPhotoProgress.advance(photos.size) },
             onComplete = {
-                appealPhotoDialog = null
+                reflectionFlow = null
+                messageAccepted = true
                 render(store.load())
+                findViewById<View>(R.id.main_scroll).scrollTo(0, 0)
             },
             onKeepProtection = {
-                appealPhotoDialog = null
+                reflectionFlow = null
                 safeAction { requireRunning(); controller.cancel() }
             },
         ).also { it.show() }

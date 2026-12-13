@@ -48,15 +48,6 @@
         </FrameLayout>
     </LinearLayout>
 
-    <LinearLayout android:id="@+id/decision_step_progress"
-        android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="12dp" android:gravity="center"
-        android:orientation="horizontal" android:visibility="gone" />
-    <TextView android:id="@+id/decision_message_label" style="@style/Boad.Eyebrow"
-        android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="14dp" android:text="SUA MENSAGEM"
-        android:visibility="gone" />
-
     <ScrollView android:id="@+id/main_scroll" android:layout_width="match_parent"
         android:layout_height="0dp" android:layout_weight="1"
         android:fillViewport="true" android:scrollbars="none">
@@ -124,20 +115,6 @@
                 <TextView style="@style/Boad.Body" android:layout_width="match_parent"
                     android:layout_height="wrap_content" android:layout_marginTop="16dp"
                     android:text="A VPN e o bloqueio seguem ligados durante a espera. Quando ela terminar, nada será desligado sozinho: você ainda vai decidir." />
-            </LinearLayout>
-
-            <LinearLayout android:id="@+id/reflection_panel" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:orientation="vertical"
-                android:gravity="center_vertical" android:visibility="gone">
-                <LinearLayout android:id="@+id/decision_message_card"
-                    android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:padding="26dp" android:gravity="center_vertical"
-                    android:orientation="vertical" android:background="@drawable/reflection_quote_card">
-                    <TextView android:id="@+id/personal_message" android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:textSize="22sp" android:textColor="#F6F8F5"
-                        android:lineSpacingExtra="5dp" />
-                </LinearLayout>
             </LinearLayout>
 
             <LinearLayout android:id="@+id/duration_panel" android:layout_width="match_parent"
