@@ -22,7 +22,7 @@ android {
         targetSdk = 36
         versionCode = providers.gradleProperty("boadVersionCode").map { it.toInt() }.getOrElse(2)
         versionName = providers.gradleProperty("boadVersionName").getOrElse("0.0.2")
-        buildConfigField("boolean", "DEVICE_ADMIN_PILOT", "false")
+        buildConfigField("boolean", "SIDE_BY_SIDE_TEST", "false")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -36,14 +36,12 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
-        create("pilot") {
-            initWith(getByName("release"))
-            signingConfig = signingConfigs.getByName("debug")
-        }
-        create("adminPilot") {
-            initWith(getByName("pilot"))
-            applicationIdSuffix = ".adminpilot"
-            buildConfigField("boolean", "DEVICE_ADMIN_PILOT", "true")
+        create("phoneTest") {
+            initWith(getByName("debug"))
+            matchingFallbacks += listOf("debug")
+            applicationIdSuffix = ".redesign20s"
+            buildConfigField("long", "WAIT_DURATION_MS", "20_000L")
+            buildConfigField("boolean", "SIDE_BY_SIDE_TEST", "true")
         }
     }
 

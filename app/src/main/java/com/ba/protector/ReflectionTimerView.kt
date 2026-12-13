@@ -21,7 +21,7 @@ class ReflectionTimerView(context: Context, attrs: AttributeSet? = null) : View(
     private val track = Paint(3).apply { color = 0xffdce8e0.toInt(); style = Paint.Style.STROKE; strokeWidth = 5*density }
     private val arc = Paint(3).apply { color = 0xff236a52.toInt(); style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeWidth = 5*density }
     private val small = Paint(3).apply { color = 0xff60716b.toInt(); textSize = 11*scaledDensity; textAlign = Paint.Align.CENTER }
-    private val big = Paint(3).apply { color = 0xff1b332e.toInt(); textSize = 58*scaledDensity; typeface = android.graphics.Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
+    private val big = Paint(3).apply { color = 0xff1b332e.toInt(); textSize = 46*scaledDensity; typeface = android.graphics.Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
     override fun onDraw(canvas: Canvas) {
         val cx=width/2f; val cy=height/2f; val r=minOf(width,height)*.43f; val rect=RectF(cx-r,cy-r,cx+r,cy+r)
         canvas.drawArc(rect,0f,360f,false,track); canvas.drawArc(rect,-90f,360*fraction,false,arc)

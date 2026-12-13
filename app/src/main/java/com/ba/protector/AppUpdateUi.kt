@@ -169,6 +169,15 @@ internal class AppUpdateUi(
     private fun render() {
         val release = available
         activity.findViewById<View>(R.id.update_badge).visibility = if (release == null) View.GONE else View.VISIBLE
+        activity.findViewById<View>(R.id.settings_app_group).apply {
+            findViewById<View>(R.id.settings_row_badge).visibility =
+                if (release == null) View.GONE else View.VISIBLE
+            findViewById<TextView>(R.id.settings_row_title).text =
+                if (release == null) "Atualização do app" else "Atualização disponível"
+            findViewById<TextView>(R.id.settings_row_description).text =
+                if (release == null) "Buscar ou instalar uma nova versão"
+                else "Download verificado. A instalação pede sua confirmação."
+        }
         activity.findViewById<View>(R.id.settings).contentDescription = activity.getString(
             if (release == null) R.string.settings_description else R.string.settings_update_description
         )

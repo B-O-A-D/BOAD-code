@@ -15,6 +15,7 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.EditText
@@ -40,7 +41,10 @@ class AuxScreens(
     private val onDateSelected: (Long) -> Unit,
     savedState: Bundle?,
 ) {
-    private enum class Screen { MAIN, SETTINGS, MESSAGE, DATE, TIME }
+    private enum class Screen {
+        MAIN, SETTINGS, REFLECTION, MESSAGE, DATE, TIME,
+        SAFE_SEARCH, BLOCKLIST, VPN, ADMIN, UPDATES,
+    }
     private var screen = savedState?.getString("aux_screen")?.let { name ->
         runCatching { Screen.valueOf(name) }.getOrNull()
     } ?: Screen.MAIN
@@ -53,7 +57,8 @@ class AuxScreens(
     private var editorError = false
     private val locale = Locale.forLanguageTag("pt-BR")
     private val blocklistSources = BlocklistSourcesSettings(activity)
-    private val deviceAdmin = if (Build.VERSION.SDK_INT >= 33 &&
+    private var reflectionPreview: ReflectionFlowOverlay? = null
+    private val deviceAdmin = if (!BuildConfig.SIDE_BY_SIDE_TEST && Build.VERSION.SDK_INT >= 33 &&
         activity.packageManager.hasSystemFeature(PackageManager.FEATURE_DEVICE_ADMIN)
     ) {
         ComponentName(activity, PilotDeviceAdminReceiver::class.java)
@@ -62,6 +67,43 @@ class AuxScreens(
     val isMain: Boolean get() = screen == Screen.MAIN
 
     init {
+        val reflectionPanel = activity.findViewById<LinearLayout>(R.id.reflection_content_panel)
+        listOf(R.id.reflection_message_card, R.id.reflection_photos_card).forEach { id ->
+            activity.findViewById<View>(id).also { card ->
+                (card.parent as ViewGroup).removeView(card)
+                reflectionPanel.addView(card)
+            }
+        }
+        fun moveSetting(id: Int, group: Int) {
+            activity.findViewById<View>(id).also { card ->
+                (card.parent as ViewGroup).removeView(card)
+                activity.findViewById<LinearLayout>(group).addView(card)
+            }
+        }
+        moveSetting(R.id.settings_safe_search_card, R.id.detail_safe_search)
+        moveSetting(R.id.safe_search_scope, R.id.detail_safe_search)
+        moveSetting(R.id.settings_blocklist_card, R.id.detail_blocklist)
+        moveSetting(R.id.always_on_settings, R.id.detail_vpn)
+        moveSetting(R.id.device_admin_settings, R.id.detail_admin)
+        moveSetting(R.id.update_section_card, R.id.detail_update)
+        addSettingRow(R.id.settings_protection_group, "SafeSearch do Google",
+            "Filtro para buscas do Google", Screen.SAFE_SEARCH)
+        addSettingRow(R.id.settings_protection_group, "Sites adicionados ao bloqueio",
+            "Domínios escolhidos por você", Screen.BLOCKLIST)
+        if (Build.VERSION.SDK_INT >= 24 && !BuildConfig.SIDE_BY_SIDE_TEST) addSettingRow(R.id.settings_device_group,
+            "VPN sempre ativa", "Configuração do Android", Screen.VPN)
+        if (deviceAdmin != null) addSettingRow(R.id.settings_device_group,
+            "Administrador do dispositivo", "Autorização opcional", Screen.ADMIN)
+        if (!BuildConfig.SIDE_BY_SIDE_TEST) addSettingRow(R.id.settings_app_group,
+            "Atualização do app", "Buscar ou instalar uma nova versão", Screen.UPDATES)
+        if (BuildConfig.SIDE_BY_SIDE_TEST || (deviceAdmin == null && Build.VERSION.SDK_INT < 24)) {
+            activity.findViewById<View>(R.id.settings_device_heading).visibility = View.GONE
+            activity.findViewById<View>(R.id.settings_device_group).visibility = View.GONE
+        }
+        if (BuildConfig.SIDE_BY_SIDE_TEST) {
+            activity.findViewById<View>(R.id.settings_app_heading).visibility = View.GONE
+            activity.findViewById<View>(R.id.settings_app_group).visibility = View.GONE
+        }
         activity.findViewById<ImageButton>(R.id.aux_back).setOnClickListener { back() }
         activity.findViewById<Button>(R.id.open_message_editor).setOnClickListener { openMessageEditor() }
         deviceAdmin?.let { component ->
@@ -71,7 +113,7 @@ class AuxScreens(
             }
         }
         activity.findViewById<View>(R.id.always_on_settings).visibility =
-            if (Build.VERSION.SDK_INT >= 24) View.VISIBLE else View.GONE
+            if (Build.VERSION.SDK_INT >= 24 && !BuildConfig.SIDE_BY_SIDE_TEST) View.VISIBLE else View.GONE
         activity.findViewById<Switch>(R.id.safe_search_switch).setOnClickListener { toggleSafeSearch() }
         activity.findViewById<Button>(R.id.safe_search_confirm).setOnClickListener { confirmSafeSearch() }
         activity.findViewById<Button>(R.id.safe_search_cancel).setOnClickListener {
@@ -114,6 +156,16 @@ class AuxScreens(
         showScreen()
     }
 
+    fun openReflection() {
+        screen = Screen.REFLECTION
+        showScreen()
+    }
+
+    fun destroy() {
+        reflectionPreview?.dismiss()
+        reflectionPreview = null
+    }
+
     fun openDate(selectedDateMs: Long?) {
         draftDateMs = selectedDateMs ?: (System.currentTimeMillis() + 60 * 60 * 1000L)
         visibleMonthMs = draftDateMs
@@ -123,12 +175,19 @@ class AuxScreens(
     }
 
     fun back(): Boolean {
+        if (reflectionPreview?.isShowing == true) {
+            reflectionPreview?.dismiss()
+            reflectionPreview = null
+            return true
+        }
         when (screen) {
             Screen.MAIN -> return false
-            Screen.SETTINGS, Screen.DATE -> screen = Screen.MAIN
+            Screen.SETTINGS, Screen.REFLECTION, Screen.DATE -> screen = Screen.MAIN
+            Screen.SAFE_SEARCH, Screen.BLOCKLIST, Screen.VPN, Screen.ADMIN, Screen.UPDATES ->
+                screen = Screen.SETTINGS
             Screen.MESSAGE -> {
                 hideKeyboard()
-                screen = Screen.SETTINGS
+                screen = Screen.REFLECTION
             }
             Screen.TIME -> {
                 hideKeyboard()
@@ -147,20 +206,50 @@ class AuxScreens(
         activity.findViewById<View>(R.id.main_root).visibility = if (isMain) View.VISIBLE else View.GONE
         activity.findViewById<View>(R.id.aux_root).visibility = if (isMain) View.GONE else View.VISIBLE
         activity.findViewById<View>(R.id.settings_panel).visibility = if (screen == Screen.SETTINGS) View.VISIBLE else View.GONE
+        activity.findViewById<View>(R.id.reflection_content_panel).visibility =
+            if (screen == Screen.REFLECTION) View.VISIBLE else View.GONE
+        val details = listOf(
+            Screen.SAFE_SEARCH to R.id.detail_safe_search,
+            Screen.BLOCKLIST to R.id.detail_blocklist,
+            Screen.VPN to R.id.detail_vpn,
+            Screen.ADMIN to R.id.detail_admin,
+            Screen.UPDATES to R.id.detail_update,
+        )
+        activity.findViewById<View>(R.id.settings_detail_panel).visibility =
+            if (details.any { it.first == screen }) View.VISIBLE else View.GONE
+        details.forEach { (target, id) ->
+            activity.findViewById<View>(id).visibility = if (screen == target) View.VISIBLE else View.GONE
+        }
         activity.findViewById<View>(R.id.message_editor_panel).visibility = if (screen == Screen.MESSAGE) View.VISIBLE else View.GONE
         activity.findViewById<View>(R.id.date_picker_panel).visibility = if (screen == Screen.DATE) View.VISIBLE else View.GONE
         activity.findViewById<View>(R.id.time_picker_panel).visibility = if (screen == Screen.TIME) View.VISIBLE else View.GONE
         if (isMain) return
 
+        activity.findViewById<View>(R.id.aux_action_area).visibility =
+            if (screen == Screen.SETTINGS || details.any { it.first == screen }) View.GONE else View.VISIBLE
+        activity.findViewById<TextView>(R.id.reflection_saved_message).text = snapshot.message
+        activity.findViewById<Button>(R.id.open_message_editor).isEnabled =
+            screen == Screen.REFLECTION && snapshot.mode !in setOf(
+                ProtectionMode.WAITING, ProtectionMode.READY_TO_DISABLE)
+
         val title = activity.findViewById<TextView>(R.id.aux_header_title)
         val primary = activity.findViewById<Button>(R.id.aux_primary_action)
         val secondary = activity.findViewById<Button>(R.id.aux_secondary_action)
-        secondary.visibility = if (screen == Screen.SETTINGS) View.GONE else View.VISIBLE
+        secondary.visibility = if (screen in setOf(Screen.MESSAGE, Screen.DATE, Screen.TIME)) View.VISIBLE else View.GONE
+        primary.setBackgroundResource(R.drawable.button_fill)
+        primary.setTextColor(Color.WHITE)
         when (screen) {
-            Screen.SETTINGS -> {
-                title.text = "Configurações"
-                primary.text = "Concluir"
-                primary.setOnClickListener { back() }
+            Screen.SETTINGS -> title.text = "Configurações"
+            Screen.SAFE_SEARCH -> {
+                title.text = "SafeSearch do Google"
+                renderSafeSearch()
+            }
+            Screen.BLOCKLIST -> {
+                title.text = "Sites bloqueados"
+                blocklistSources.render()
+            }
+            Screen.VPN -> {
+                title.text = "VPN sempre ativa"
                 val vpnStatus = if (BlockVpnService.alwaysOnActive) {
                     activity.getString(R.string.always_on_enabled)
                 } else {
@@ -171,13 +260,24 @@ class AuxScreens(
                 }
                 activity.findViewById<View>(R.id.vpn_lockdown_warning).visibility =
                     if (BlockVpnService.lockdownActive) View.VISIBLE else View.GONE
+            }
+            Screen.ADMIN -> {
+                title.text = "Administrador do dispositivo"
                 deviceAdmin?.let(::renderDeviceAdmin)
-                renderSafeSearch()
-                blocklistSources.render()
+            }
+            Screen.UPDATES -> title.text = "Atualização do app"
+            Screen.REFLECTION -> {
+                title.text = "Minha reflexão"
+                primary.text = "Ver como aparece"
+                primary.setBackgroundResource(R.drawable.button_outline)
+                primary.setTextColor(0xff236a52.toInt())
+                primary.setOnClickListener { previewReflection() }
             }
             Screen.MESSAGE -> {
                 title.text = "Mensagem pessoal"
                 primary.text = "Salvar mensagem"
+                primary.setBackgroundResource(R.drawable.button_fill)
+                primary.setTextColor(Color.WHITE)
                 primary.setOnClickListener { saveMessage() }
                 secondary.setOnClickListener { back() }
             }
@@ -208,6 +308,25 @@ class AuxScreens(
         activity.findViewById<TextView>(R.id.aux_action_error).visibility = View.GONE
         onRender()
         activity.findViewById<ScrollView>(R.id.aux_scroll).scrollTo(0, 0)
+    }
+
+    private fun addSettingRow(groupId: Int, label: String, description: String, destination: Screen) {
+        val group = activity.findViewById<LinearLayout>(groupId)
+        if (group.childCount > 0) group.addView(View(activity).apply {
+            setBackgroundColor(0xffdce4df.toInt())
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+            (activity.resources.displayMetrics.density + 0.5f).toInt()).apply {
+            marginStart = (16 * activity.resources.displayMetrics.density + 0.5f).toInt()
+            marginEnd = marginStart
+        })
+        val row = activity.layoutInflater.inflate(R.layout.settings_nav_row, group, false)
+        row.findViewById<TextView>(R.id.settings_row_title).text = label
+        row.findViewById<TextView>(R.id.settings_row_description).text = description
+        row.setOnClickListener {
+            screen = destination
+            showScreen()
+        }
+        group.addView(row)
     }
 
     private fun requestDeviceAdmin(component: ComponentName) {
@@ -255,6 +374,11 @@ class AuxScreens(
     }
 
     private fun saveMessage() {
+        if (store.load().mode in setOf(ProtectionMode.WAITING, ProtectionMode.READY_TO_DISABLE)) {
+            screen = Screen.REFLECTION
+            showScreen()
+            return
+        }
         val message = activity.findViewById<EditText>(R.id.message_editor_input).text.toString().trim()
         if (message.isBlank()) {
             showEditorError(true)
@@ -269,8 +393,18 @@ class AuxScreens(
         }
         hideKeyboard()
         onMessageSaved(message)
-        screen = Screen.SETTINGS
+        screen = Screen.REFLECTION
         showScreen()
+    }
+
+    private fun previewReflection() {
+        val photos = AppealPhotoStore(activity).photos()
+        reflectionPreview = ReflectionFlowOverlay(activity, photos, store.load().message, 0,
+            preview = true,
+            onViewed = {},
+            onComplete = { reflectionPreview = null },
+            onKeepProtection = { reflectionPreview = null },
+        ).also { it.show() }
     }
 
     private fun toggleSafeSearch() {

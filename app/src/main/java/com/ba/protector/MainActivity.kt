@@ -15,6 +15,8 @@ import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
+import android.window.OnBackInvokedCallback
+import android.window.OnBackInvokedDispatcher
 import java.text.DateFormat
 import java.util.Locale
 import java.util.Date
@@ -25,9 +27,10 @@ class MainActivity : Activity() {
     private lateinit var auxScreens: AuxScreens
     private lateinit var appealPhotosUi: AppealPhotosUi
     private var updates: AppUpdateUi? = null
+    private var backCallback: OnBackInvokedCallback? = null
     private val appealPhotoStore by lazy { AppealPhotoStore(this) }
     private var appealPhotoProgress = AppealPhotoProgress()
-    private var appealPhotoDialog: AppealPhotoDialog? = null
+    private var reflectionFlow: ReflectionFlowOverlay? = null
     private val handler = Handler(Looper.getMainLooper())
     private var consentPending = false
     private var startPending = false
@@ -44,7 +47,7 @@ class MainActivity : Activity() {
                 remaining > 0L && BlockVpnService.isRunning && !BlockVpnService.alwaysOnActive) {
                 findViewById<ReflectionTimerView>(R.id.countdown).apply {
                     timeText = ProtectionUiPolicy.countdown(remaining)
-                    fraction = remaining.toFloat() / WAIT_DURATION_MS
+                    fraction = 1f - remaining.toFloat() / WAIT_DURATION_MS
                 }
             } else refresh()
             handler.postDelayed(this, 1000L)
@@ -73,8 +76,16 @@ class MainActivity : Activity() {
                 selectedDateMs = date
                 render(store.load())
             }, savedInstanceState)
+        if (Build.VERSION.SDK_INT >= 33) {
+            backCallback = OnBackInvokedCallback {
+                if (!navigateBack()) finish()
+            }.also {
+                onBackInvokedDispatcher.registerOnBackInvokedCallback(
+                    OnBackInvokedDispatcher.PRIORITY_DEFAULT, it)
+            }
+        }
         appealPhotosUi = AppealPhotosUi(this)
-        if (BuildConfig.DEVICE_ADMIN_PILOT) {
+        if (BuildConfig.SIDE_BY_SIDE_TEST) {
             findViewById<View>(R.id.update_section_card).visibility = View.GONE
         } else {
             updates = AppUpdateUi(this, {
@@ -88,7 +99,9 @@ class MainActivity : Activity() {
             insets
         }
         findViewById<Button>(R.id.choose_date).setOnClickListener { auxScreens.openDate(selectedDateMs) }
+        findViewById<ImageButton>(R.id.main_back).setOnClickListener { navigateBack() }
         findViewById<ImageButton>(R.id.settings).setOnClickListener { auxScreens.openSettings() }
+        findViewById<ImageButton>(R.id.reflection).setOnClickListener { auxScreens.openReflection() }
         findViewById<View>(R.id.manual_option).setOnClickListener {
             selectedDateOption = false
             render(store.load())
@@ -114,9 +127,13 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        if (Build.VERSION.SDK_INT >= 33) backCallback?.let {
+            onBackInvokedDispatcher.unregisterOnBackInvokedCallback(it)
+        }
         updates?.destroy()
-        appealPhotoDialog?.dismiss()
-        appealPhotoDialog = null
+        auxScreens.destroy()
+        reflectionFlow?.dismiss()
+        reflectionFlow = null
         super.onDestroy()
     }
 
@@ -135,7 +152,28 @@ class MainActivity : Activity() {
 
     @Deprecated("Uses Activity back navigation for the single-Activity Views UI")
     override fun onBackPressed() {
-        if (!auxScreens.back()) super.onBackPressed()
+        if (!navigateBack()) super.onBackPressed()
+    }
+
+    private fun navigateBack(): Boolean {
+        if (reflectionFlow?.isShowing == true) {
+            reflectionFlow?.keepProtection()
+            return true
+        }
+        if (auxScreens.back()) return true
+        val mode = ProtectionUiPolicy.visibleMode(
+            store.load().mode, vpnRunning(), BlockVpnService.alwaysOnActive)
+        when (mode) {
+            ProtectionMode.WAITING -> safeAction { requireRunning(); controller.cancel() }
+            ProtectionMode.READY_TO_DISABLE -> {
+                if (messageAccepted) {
+                    messageAccepted = false
+                    render(store.load())
+                } else safeAction { requireRunning(); controller.cancel() }
+            }
+            else -> return false
+        }
+        return true
     }
 
     private fun vpnRunning(): Boolean = BlockVpnService.isRunning && VpnService.prepare(this) == null
@@ -196,21 +234,18 @@ class MainActivity : Activity() {
         if (!ready) {
             messageAccepted = false
             appealPhotoProgress = AppealPhotoProgress()
-            appealPhotoDialog?.dismiss()
-            appealPhotoDialog = null
+            reflectionFlow?.dismiss()
+            reflectionFlow = null
         }
         val photos = if (ready) appealPhotoStore.photos() else emptyList()
-        val pendingPhoto = if (ready) appealPhotoProgress.currentIndex(photos.size) else null
-        if (pendingPhoto != null) {
-            messageAccepted = false
-        }
+        val showDecision = ready && !messageAccepted
+        renderMainHeader(mode, starting, showDecision)
         auxScreens.render(snapshot.copy(mode = mode))
         val setup = !starting && mode == ProtectionMode.SETUP_REQUIRED
         val disabled = !starting && mode in setOf(ProtectionMode.DISABLED_MANUAL, ProtectionMode.DISABLED_UNTIL)
         val generic = starting || mode == ProtectionMode.PROTECTION_ERROR
         findViewById<View>(R.id.active_panel).visibility = if (!starting && mode == ProtectionMode.PROTECTED) View.VISIBLE else View.GONE
         findViewById<View>(R.id.wait_panel).visibility = if (!starting && mode == ProtectionMode.WAITING) View.VISIBLE else View.GONE
-        findViewById<View>(R.id.reflection_panel).visibility = if (ready && !messageAccepted) View.VISIBLE else View.GONE
         findViewById<View>(R.id.duration_panel).visibility = if (ready && messageAccepted) View.VISIBLE else View.GONE
         findViewById<View>(R.id.disabled_panel).visibility = if (disabled) View.VISIBLE else View.GONE
         findViewById<View>(R.id.setup_panel).visibility = if (setup) View.VISIBLE else View.GONE
@@ -223,8 +258,7 @@ class MainActivity : Activity() {
         val countdown = findViewById<ReflectionTimerView>(R.id.countdown)
         val remaining = controller.remainingWaitMs(SystemClock.elapsedRealtime())
         countdown.timeText = ProtectionUiPolicy.countdown(remaining)
-        countdown.fraction = remaining.toFloat() / WAIT_DURATION_MS
-        findViewById<TextView>(R.id.personal_message).text = snapshot.message
+        countdown.fraction = 1f - remaining.toFloat() / WAIT_DURATION_MS
         findViewById<View>(R.id.manual_option).apply {
             setBackgroundResource(if (selectedDateOption) R.drawable.option_unselected else R.drawable.option_selected)
             isSelected = !selectedDateOption
@@ -246,9 +280,10 @@ class MainActivity : Activity() {
         val secondary = findViewById<Button>(R.id.secondary_action)
         val hint = findViewById<TextView>(R.id.action_hint)
         primary.visibility = View.VISIBLE
-        primary.isEnabled = !starting && pendingPhoto == null
-        secondary.isEnabled = !starting && pendingPhoto == null
-        findViewById<ImageButton>(R.id.settings).isEnabled = pendingPhoto == null
+        primary.isEnabled = !starting && !showDecision
+        secondary.isEnabled = !starting && !showDecision
+        findViewById<ImageButton>(R.id.settings).isEnabled = !showDecision
+        findViewById<ImageButton>(R.id.reflection).isEnabled = !showDecision
         secondary.visibility = View.GONE
         hint.visibility = View.GONE
         primary.setBackgroundResource(R.drawable.button_fill)
@@ -279,21 +314,22 @@ class MainActivity : Activity() {
                 }
             }
             ProtectionMode.WAITING -> {
-                hint.visibility = View.VISIBLE
-                hint.text = "Você pode cancelar o pedido a qualquer momento."
-                primary.setText(R.string.cancel_request)
+                primary.text = "Manter proteção"
                 primary.setOnClickListener { safeAction { requireRunning(); controller.cancel() } }
             }
             ProtectionMode.READY_TO_DISABLE -> {
                 secondary.visibility = View.VISIBLE
-                primary.text = if (messageAccepted) "Manter proteção" else "Manter minha proteção"
-                primary.setOnClickListener { safeAction { requireRunning(); controller.cancel() } }
                 if (messageAccepted) {
-                    secondary.setText(R.string.confirm_disable)
-                    secondary.setOnClickListener { confirmDisable() }
+                    primary.setBackgroundResource(R.drawable.button_amber)
+                    primary.text = "Confirmar desativação"
+                    primary.setOnClickListener { confirmDisable() }
+                    secondary.text = "Manter proteção"
+                    secondary.setOnClickListener { safeAction { requireRunning(); controller.cancel() } }
                 } else {
+                    primary.text = "Manter proteção"
+                    primary.setOnClickListener { safeAction { requireRunning(); controller.cancel() } }
                     secondary.setBackgroundColor(android.graphics.Color.TRANSPARENT)
-                    secondary.text = "Continuar para desativar"
+                    secondary.text = "Prosseguir com a desativação"
                     secondary.setOnClickListener {
                         messageAccepted = true
                         render(store.load())
@@ -303,14 +339,10 @@ class MainActivity : Activity() {
             }
             ProtectionMode.DISABLED_MANUAL, ProtectionMode.DISABLED_UNTIL -> {
                 findViewById<TextView>(R.id.disabled_description).text =
-                    "O filtro de sites adultos está desligado. Você pode ativá-lo novamente quando quiser."
-                findViewById<TextView>(R.id.disabled_note).text = if (mode == ProtectionMode.DISABLED_UNTIL)
-                    "A proteção ficará desativada até " +
-                        (snapshot.disableUntilEpochMs?.let(::formatDate) ?: getString(R.string.date_not_selected)) +
-                        ". Ela será retomada ao abrir ou retornar ao app após esse horário."
-                else "A proteção ficará desativada até você ativá-la novamente."
-                hint.visibility = View.VISIBLE
-                hint.text = "Retome sua proteção com um toque."
+                    (if (mode == ProtectionMode.DISABLED_UNTIL)
+                        "Volta em ${snapshot.disableUntilEpochMs?.let(::formatDate) ?: getString(R.string.date_not_selected)}. "
+                    else "Volta quando você ativar novamente. ") +
+                        "Sites adicionados por você agora podem ser removidos em Configurações."
                 primary.setText(R.string.activate_now)
                 primary.setOnClickListener { beginActivation() }
             }
@@ -322,19 +354,46 @@ class MainActivity : Activity() {
                 primary.setOnClickListener { beginActivation() }
             }
         }
-        if (pendingPhoto != null && auxScreens.isMain) showAppealPhotoDialog(photos, pendingPhoto)
+        if (showDecision && auxScreens.isMain) showReflectionFlow(photos, snapshot.message)
     }
 
-    private fun showAppealPhotoDialog(photos: List<AppealPhotoStore.Photo>, index: Int) {
-        if (appealPhotoDialog?.isShowing == true || isFinishing || isDestroyed) return
-        appealPhotoDialog = AppealPhotoDialog(this, photos, index,
+    private fun renderMainHeader(mode: ProtectionMode, starting: Boolean, decisionPending: Boolean) {
+        val title = if (starting) null else when (mode) {
+            ProtectionMode.WAITING -> "Pausa de reflexão"
+            ProtectionMode.READY_TO_DISABLE ->
+                if (messageAccepted) "Escolher duração" else "Antes de decidir"
+            else -> null
+        }
+        val inFlow = title != null
+        findViewById<View>(R.id.main_back).apply {
+            visibility = if (inFlow) View.VISIBLE else View.GONE
+            isEnabled = !decisionPending
+        }
+        findViewById<TextView>(R.id.main_header_title).apply {
+            text = title
+            visibility = if (inFlow) View.VISIBLE else View.GONE
+        }
+        listOf(R.id.brand_icon, R.id.brand_name, R.id.reflection,
+            R.id.settings_button_container).forEach { id ->
+            findViewById<View>(id).visibility = if (inFlow) View.GONE else View.VISIBLE
+        }
+        findViewById<View>(R.id.main_version_footer).visibility =
+            if (inFlow) View.GONE else View.VISIBLE
+    }
+
+    private fun showReflectionFlow(photos: List<AppealPhotoStore.Photo>, message: String) {
+        if (reflectionFlow?.isShowing == true || isFinishing || isDestroyed) return
+        reflectionFlow = ReflectionFlowOverlay(this, photos, message,
+            appealPhotoProgress.viewed.coerceIn(0, photos.size), preview = false,
             onViewed = { appealPhotoProgress = appealPhotoProgress.advance(photos.size) },
             onComplete = {
-                appealPhotoDialog = null
+                reflectionFlow = null
+                messageAccepted = true
                 render(store.load())
+                findViewById<View>(R.id.main_scroll).scrollTo(0, 0)
             },
             onKeepProtection = {
-                appealPhotoDialog = null
+                reflectionFlow = null
                 safeAction { requireRunning(); controller.cancel() }
             },
         ).also { it.show() }
