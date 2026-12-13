@@ -22,7 +22,6 @@ class AppealPhotosUi(private val activity: Activity) {
 
     init {
         activity.findViewById<Button>(R.id.setup_add_photo).setOnClickListener { pickPhotos() }
-        activity.findViewById<Button>(R.id.settings_add_photo).setOnClickListener { pickPhotos() }
     }
 
     fun render(canEdit: Boolean = editable) {
@@ -32,7 +31,7 @@ class AppealPhotosUi(private val activity: Activity) {
             activity.findViewById<View>(R.id.main_root).visibility == View.VISIBLE &&
                 activity.findViewById<View>(R.id.setup_panel).visibility == View.VISIBLE -> R.id.setup_photo_grid
             activity.findViewById<View>(R.id.aux_root).visibility == View.VISIBLE &&
-                activity.findViewById<View>(R.id.settings_panel).visibility == View.VISIBLE -> R.id.settings_photo_grid
+                activity.findViewById<View>(R.id.reflection_content_panel).visibility == View.VISIBLE -> R.id.settings_photo_grid
             else -> 0
         }
         if (photos.map { it.id } != renderedIds || canEdit != renderedEditable || grid != renderedGrid) {
@@ -47,15 +46,14 @@ class AppealPhotosUi(private val activity: Activity) {
             else "${photos.size} de 3 fotos. Você pode escolher até ${AppealPhotoPolicy.availableSlots(photos.size)}."
         val status = if (canEdit) count else "$count Cancele o pedido para editar."
         activity.findViewById<TextView>(R.id.setup_photo_count).text = status
-        activity.findViewById<TextView>(R.id.settings_photo_count).text = status
-        listOf(R.id.setup_add_photo, R.id.settings_add_photo).forEach { id ->
-            activity.findViewById<Button>(id).apply {
-                isEnabled = canEdit && !importing && photos.size < AppealPhotoPolicy.MAX_PHOTOS
-                text = when {
-                    importing -> "Adicionando fotos..."
-                    photos.size == AppealPhotoPolicy.MAX_PHOTOS -> "Limite de 3 fotos atingido"
-                    else -> "Adicionar fotos"
-                }
+        activity.findViewById<TextView>(R.id.settings_photo_count).text =
+            "${photos.size} de ${AppealPhotoPolicy.MAX_PHOTOS} · opcionais"
+        activity.findViewById<Button>(R.id.setup_add_photo).apply {
+            isEnabled = canEdit && !importing && photos.size < AppealPhotoPolicy.MAX_PHOTOS
+            text = when {
+                importing -> "Adicionando fotos..."
+                photos.size == AppealPhotoPolicy.MAX_PHOTOS -> "Limite de 3 fotos atingido"
+                else -> "Adicionar fotos"
             }
         }
     }
@@ -102,7 +100,8 @@ class AppealPhotosUi(private val activity: Activity) {
     private fun renderGrid(containerId: Int, photos: List<AppealPhotoStore.Photo>) {
         val row = activity.findViewById<LinearLayout>(containerId)
         clearGrid(containerId)
-        row.visibility = if (photos.isEmpty()) View.GONE else View.VISIBLE
+        val reflectionGrid = containerId == R.id.settings_photo_grid
+        row.visibility = if (photos.isEmpty() && !reflectionGrid) View.GONE else View.VISIBLE
         photos.forEachIndexed { index, photo ->
             val tile = FrameLayout(activity).apply {
                 layoutParams = LinearLayout.LayoutParams(0, dp(96), 1f).apply {
@@ -135,6 +134,24 @@ class AppealPhotosUi(private val activity: Activity) {
                 }
             })
             row.addView(tile)
+        }
+        if (reflectionGrid) {
+            repeat(AppealPhotoPolicy.MAX_PHOTOS - photos.size) { slot ->
+                row.addView(Button(activity).apply {
+                    layoutParams = LinearLayout.LayoutParams(0, dp(96), 1f).apply {
+                        if (photos.size + slot > 0) marginStart = dp(8)
+                    }
+                    setBackgroundResource(R.drawable.photo_empty_slot)
+                    text = "+\nAdicionar"
+                    textSize = 14f
+                    setTextColor(0xff236a52.toInt())
+                    isAllCaps = false
+                    contentDescription = "Adicionar foto"
+                    isEnabled = editable && !importing
+                    alpha = if (isEnabled) 1f else 0.45f
+                    setOnClickListener { pickPhotos() }
+                })
+            }
         }
     }
 

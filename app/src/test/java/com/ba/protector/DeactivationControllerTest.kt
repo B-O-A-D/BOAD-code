@@ -8,7 +8,8 @@ import org.junit.Test
 class DeactivationControllerTest {
     @Test
     fun waitDurationMatchesBuildType() {
-        val expected = if (BuildConfig.BUILD_TYPE == "debug") 20_000L else 1_200_000L
+        val expected = if (BuildConfig.BUILD_TYPE in setOf("debug", "phoneTest"))
+            20_000L else 1_200_000L
         assertEquals(expected, WAIT_DURATION_MS)
     }
 

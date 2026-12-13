@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/reflection_flow_root"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="#F6F8F5"
+    android:paddingLeft="24dp" android:paddingRight="24dp"
+    android:paddingTop="16dp" android:paddingBottom="18dp">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="48dp"
+        android:orientation="horizontal" android:gravity="center_vertical">
+        <ImageButton android:id="@+id/reflection_flow_back"
+            android:layout_width="48dp" android:layout_height="48dp"
+            android:background="@drawable/settings_circle"
+            android:src="@drawable/back_arrow" android:padding="15dp"
+            android:contentDescription="Voltar" />
+        <TextView android:id="@+id/reflection_flow_title"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginLeft="12dp" android:text="Antes de decidir"
+            android:textSize="19sp" android:fontFamily="sans-medium"
+            android:textColor="#1B332E" android:accessibilityHeading="true" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/reflection_flow_progress"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="12dp" android:orientation="horizontal"
+        android:gravity="center" />
+
+    <TextView android:id="@+id/reflection_flow_label" style="@style/Boad.Eyebrow"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="14dp" />
+
+    <FrameLayout android:id="@+id/reflection_flow_content"
+        android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1">
+        <LinearLayout android:id="@+id/reflection_flow_photo_panel"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_gravity="top" android:layout_marginTop="16dp"
+            android:orientation="vertical">
+            <FrameLayout android:id="@+id/reflection_flow_photo_frame"
+                android:layout_width="match_parent" android:layout_height="280dp"
+                android:layout_gravity="center_horizontal"
+                android:background="@drawable/reflection_photo_frame"
+                android:clipToOutline="true">
+                <ImageView android:id="@+id/reflection_flow_photo"
+                    android:layout_width="match_parent" android:layout_height="match_parent"
+                    android:scaleType="fitCenter" android:contentDescription="Foto pessoal" />
+            </FrameLayout>
+            <TextView android:id="@+id/reflection_flow_photo_caption" style="@style/Boad.Body"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="14dp" android:text="Olhe com calma."
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <ScrollView android:id="@+id/reflection_flow_message_scroll"
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:fillViewport="true" android:scrollbars="none"
+            android:visibility="gone">
+            <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+                <LinearLayout android:id="@+id/reflection_flow_message_card"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_gravity="center" android:padding="26dp"
+                    android:background="@drawable/reflection_quote_card"
+                    android:orientation="vertical">
+                    <TextView android:id="@+id/reflection_flow_message"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:textSize="22sp" android:textColor="#F6F8F5"
+                        android:lineSpacingExtra="5dp" />
+                </LinearLayout>
+            </FrameLayout>
+        </ScrollView>
+    </FrameLayout>
+
+    <Button android:id="@+id/reflection_flow_primary" style="@style/Boad.Action"
+        android:layout_width="match_parent" android:layout_height="54dp"
+        android:background="@drawable/button_fill" android:textColor="#FFFFFF" />
+    <Button android:id="@+id/reflection_flow_secondary" style="@style/Boad.Action"
+        android:layout_width="match_parent" android:layout_height="50dp"
+        android:layout_marginTop="9dp" android:background="@android:color/transparent"
+        android:textColor="#236A52" />
+</LinearLayout>
