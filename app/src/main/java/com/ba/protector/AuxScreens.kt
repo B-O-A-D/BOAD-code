@@ -94,13 +94,13 @@ class AuxScreens(
             "VPN sempre ativa", "Configuração do Android", Screen.VPN)
         if (deviceAdmin != null) addSettingRow(R.id.settings_device_group,
             "Administrador do dispositivo", "Autorização opcional", Screen.ADMIN)
-        if (!BuildConfig.DEVICE_ADMIN_PILOT && !BuildConfig.SIDE_BY_SIDE_TEST) addSettingRow(R.id.settings_app_group,
+        if (!BuildConfig.SIDE_BY_SIDE_TEST) addSettingRow(R.id.settings_app_group,
             "Atualização do app", "Buscar ou instalar uma nova versão", Screen.UPDATES)
         if (BuildConfig.SIDE_BY_SIDE_TEST || (deviceAdmin == null && Build.VERSION.SDK_INT < 24)) {
             activity.findViewById<View>(R.id.settings_device_heading).visibility = View.GONE
             activity.findViewById<View>(R.id.settings_device_group).visibility = View.GONE
         }
-        if (BuildConfig.DEVICE_ADMIN_PILOT || BuildConfig.SIDE_BY_SIDE_TEST) {
+        if (BuildConfig.SIDE_BY_SIDE_TEST) {
             activity.findViewById<View>(R.id.settings_app_heading).visibility = View.GONE
             activity.findViewById<View>(R.id.settings_app_group).visibility = View.GONE
         }

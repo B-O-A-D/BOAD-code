@@ -85,7 +85,7 @@ class MainActivity : Activity() {
             }
         }
         appealPhotosUi = AppealPhotosUi(this)
-        if (BuildConfig.DEVICE_ADMIN_PILOT || BuildConfig.SIDE_BY_SIDE_TEST) {
+        if (BuildConfig.SIDE_BY_SIDE_TEST) {
             findViewById<View>(R.id.update_section_card).visibility = View.GONE
         } else {
             updates = AppUpdateUi(this, {
