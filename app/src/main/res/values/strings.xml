@@ -4,8 +4,6 @@
     <string name="message_hint">O que você quer lembrar antes de desativar?</string>
     <string name="activate">Ativar proteção</string>
     <string name="request_disable">Pedir desativação</string>
-    <string name="cancel_request">Cancelar pedido</string>
-    <string name="confirm_disable">Confirmar desativação</string>
     <string name="activate_now">Ativar agora</string>
     <string name="error_title">Proteção inativa</string>
     <string name="error_description">O serviço de proteção está parado. Toque em Restaurar proteção e confirme a autorização do Android se ela for solicitada.</string>
